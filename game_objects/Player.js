@@ -58,7 +58,7 @@ class Player extends TransObject {
             }
         }
 
-        this.health = 100
+        this.health = 30
         this.jumpForce = data.jumpForce;
         this.godMode = true;
         this.devMode = false;

@@ -24,22 +24,29 @@ const fsSource = `
     uniform lowp float uDepth;
   
     
-    void main(void) {
-        highp vec4 tc = texture2D(uTexture, vTextureCoord);
-
+    void DarkenByDepth(inout highp vec4 tc){
         tc = vec4(
             mix(tc.r, 0.0, uDepth),
             mix(tc.g, 0.0, uDepth),
             mix(tc.b, 0.0, uDepth),
             tc.a
         );
+    }
 
+    void ApplyDamageColor(inout highp vec4 tc){
         tc=vec4(
             tc.r,
             mix(0.0, tc.g,  uHealth),
             mix(0.0, tc.b,  uHealth),           
             tc.a
         );
+    }
+
+    void main(void) {
+        highp vec4 tc = texture2D(uTexture, vTextureCoord);
+        
+        ApplyDamageColor(tc);
+        DarkenByDepth(tc);
 
         gl_FragColor = tc;
     }
