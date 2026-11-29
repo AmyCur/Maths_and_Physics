@@ -80,13 +80,9 @@ export const Raycast = {
                 if (hitObject?.obj != null && hitObject !== data.trans) {
                     
                     if(hitObject.obj.OnRaycast !== undefined ){
-                        console.log("FC");
-                        hitObject.obj.OnRaycast();
+                        hitObject.obj.OnRaycast(hitObject.obj);
                     }
-                    else{
-                        console.log(hitObject.obj.OnRaycast)
-                    }
-                    
+                                   
                     
                     //! This is a Mesh (God i wish JS had types!)
                     return hitObject.obj;

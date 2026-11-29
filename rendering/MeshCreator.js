@@ -34,30 +34,27 @@ export const MeshCreator = {
     if(meshData.properties===undefined) meshData.properties=Mesh.defaultProperties();
     if(meshData.components===undefined) meshData.components={};
 
-    const mesh = new Mesh({
-      //* Buffer
-      bufferData: bufferData,
+    const m = {};
 
-      //* Transform
-      transform: meshData.transform,
-      velocity: meshData.velocity,
+    for(const prop in meshData){
+      m[prop] = meshData[prop];
+    }
 
-      //* Components
-      components: meshData.components,
-      properties: meshData.properties,
+    m["bufferData"] = bufferData;
 
-      OnRaycast: meshData.OnRaycast,
-
-      
-
-      buffers: new Buffer(
+    m["buffers"] = new Buffer(
         bufferInstance.positionBuffer,
         bufferInstance.textureBuffer,
         bufferInstance.indexBuffer,
-      ),
-    }, gl);
+    );
+
+  
+    const mesh = new Mesh(m, gl);
+
+
 
     if(meshData.targetArray!==undefined) meshData.targetArray(mesh);
+    // if(mesh.properties.name==="Button") console.log(mesh);
 
     return mesh;
   },

@@ -9,6 +9,7 @@ import { Transform } from "../game_objects/Transform.js";
 import { player } from "../game_objects/Player.js";
 import { VectorUtil } from "../util/VectorUtil.js";
 import { MathUtil } from "../util/MathUtil.js";
+import { Time } from "../util/Time.js";
 
 export function CreateWalls(fb, gl) {
 }
@@ -36,7 +37,7 @@ function CreateGenericFloor(gl, position = Vector3.zero(), scale = new Vector3(2
     });
 }
 
-function CreateTunnelSegment(gl, position = Vector3.zero(), scale = new Vector3(200, 10, 200)) {
+function CreateTunnelSegment(gl, position = Vector3.zero(), scale = new Vector3(200, 10, 200), rotated = false) {
     const floor = CreateGenericFloor(gl, position, scale);
 
     const wallSize = new Vector3(20, 100, scale.z);
@@ -115,12 +116,91 @@ function CreateTunnelSegment(gl, position = Vector3.zero(), scale = new Vector3(
     }
 }
 
+function CreateRotatedTunnelSegment(gl, position = Vector3.zero(), scale = new Vector3(200, 10, 200)) {
+    const floor = CreateGenericFloor(gl, position, scale);
+
+    const wallSize = new Vector3(scale.x, 100, 20);
+
+    const wTexture = textures.paths.babfl1;
+
+    const rw = MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "W1",
+            texture: wTexture
+        },
+        components: {
+            collider: null,
+        },
+        transform: Transform.default().SetPosition(VectorUtil.Add(position, new Vector3
+            (
+                0,
+                (wallSize.y / 2) + (scale.y / 2),
+                (scale.z/2)+scale.y
+            ))).SetScale(wallSize),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+    const lw = MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "W2",
+            texture: wTexture
+        },
+        components: {
+            collider: null,
+        },
+        transform: Transform.default().SetPosition(VectorUtil.Add(position, new Vector3
+            (
+                0,
+                (wallSize.y / 2) + (scale.y / 2),
+                -(scale.z/2)-scale.y
+                
+            ))).SetScale(wallSize),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+    const ceiling = MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "Ceiling",
+            texture: textures.paths.silo2_w1
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPosition(VectorUtil.Add(position, new Vector3(0, 110, 0))).SetScalef(scale.x, 10, scale.z).SetRotationf(0, 90 * MathUtil.Deg2Rad, 0),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+    return {
+        floor: floor,
+        left_wall: lw,
+        right_wall: rw,
+        ceiling: ceiling,
+    }
+}
+
 export function GenerateStaticMeshs(gl) {
 
+    //#region First Hallway
 
-    const buffer = GetCube();
-
-    const floors = [];
+    let floors = [];
 
     const ts = new Vector3(100, 10, 100);
 
@@ -178,7 +258,7 @@ export function GenerateStaticMeshs(gl) {
 
     });
 
-    for (let i = 0; i < 13; i++) {
+    for (let i = 0; i < 7; i++) {
 
         const tp = i - 1 >= 0 ? VectorUtil.Add(floors[i - 1].floor.transform.position, new Vector3(0, 0, -floors[i - 1].floor.transform.scale.z)) : Vector3.zero();
 
@@ -186,7 +266,6 @@ export function GenerateStaticMeshs(gl) {
     }
 
     const finalFloor = floors[floors.length - 1].floor;
-    objects.RemoveItemFromArray(finalFloor, objects.mesh.static);
 
     MeshCreator.CreateMesh(gl, {
         shape: "cube",
@@ -242,8 +321,8 @@ export function GenerateStaticMeshs(gl) {
 
     });
 
-    const door = floors[floors.length-1].right_wall;
-    door.properties.name="Door";
+    const door = floors[floors.length - 1].right_wall;
+    door.properties.name = "Door";
     objects.RemoveItemFromArray(door, objects.mesh.static);
     objects.mesh.other.push(door);
 
@@ -257,7 +336,7 @@ export function GenerateStaticMeshs(gl) {
         components: {
             collider: BoxCollider.default(),
         },
-        transform: Transform.default().SetPositionf(finalFloor.transform.position.x, finalFloor.transform.position.y+9, finalFloor.transform.position.z).SetScalef(8,18,8),
+        transform: Transform.default().SetPositionf(finalFloor.transform.position.x, finalFloor.transform.position.y + 9, finalFloor.transform.position.z).SetScalef(8, 18, 8),
         velocity: {
             current: Vector3.zero(),
         },
@@ -275,7 +354,7 @@ export function GenerateStaticMeshs(gl) {
         components: {
             collider: BoxCollider.default(),
         },
-        transform: Transform.default().SetPositionf(finalFloor.transform.position.x, finalFloor.transform.position.y+9, finalFloor.transform.position.z).SetScalef(8,18,8),
+        transform: Transform.default().SetPositionf(finalFloor.transform.position.x, finalFloor.transform.position.y + 9, finalFloor.transform.position.z).SetScalef(8, 18, 8),
         velocity: {
             current: Vector3.zero(),
         },
@@ -287,25 +366,48 @@ export function GenerateStaticMeshs(gl) {
         shape: "cube",
         properties: {
             raycastable: true,
-            name: "Ceiling",
+            name: "Button",
             texture: textures.paths.tung
         },
         components: {
             collider: BoxCollider.default(),
         },
-        transform: Transform.default().SetPositionf(bb.transform.position.x, bb.transform.position.y+(bb.transform.scale.y/2)+2.5, bb.transform.position.z).SetScalef(8,5,8),
+        transform: Transform.default().SetPositionf(bb.transform.position.x, bb.transform.position.y + (bb.transform.scale.y / 2) + 2.5, bb.transform.position.z).SetScalef(8, 5, 8),
         velocity: {
             current: Vector3.zero(),
         },
 
         targetArray: (v) => objects.mesh.static.push(v),
-        
-        OnRaycast: () => {
-            const door = objects.FindFirstByName("Door", objects.mesh.other);
-            door.transform.position = Vector3.zero();
+
+        moved: false,
+        moving: false,
+
+        OnRaycast: (mesh) => {
+            console.log(mesh.moving);
+            if (!mesh.moving) {
+                const door = objects.FindFirstByName("Door", objects.mesh.other);
+
+                Time.LerpOverTime(door.transform.position, new Vector3(door.transform.position.x, mesh.moved ? 55 : 155, door.transform.position.z), {
+                    set: (v) => door.transform.position = v,
+                    start: () => mesh.moving = true,
+                    end: () => mesh.moving = false,
+                }, 4000)
+                mesh.moved = !mesh.moved;
+            }
         },
     });
+    //#endregion
+    const f = floors[floors.length-1];
+    floors = [f];
 
+    for (let i = 0; i < 12; i++) {
+
+        const tp = i - 1 >= 0 ? VectorUtil.Add(floors[i - 1].floor.transform.position, new Vector3(floors[i-1].floor.transform.scale.x, 0, 0)) : VectorUtil.Add(f.floor.transform.position, new Vector3(ts.x*1.5,0,0));
+
+        floors.push(CreateRotatedTunnelSegment(gl, tp, ts.SXZ()));
+    }
+
+    const finalFloor2 = floors[floors.length - 1].floor;
 
 
 

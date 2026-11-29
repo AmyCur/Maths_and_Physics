@@ -35,6 +35,18 @@ export class Vector3 {
         return [this.x, this.y, this.z];
     }
 
+    // Swap X Z
+    SXZ(){
+        const v1 = this;
+        const v2 = this;
+        v2.x=v1.z;
+        v2.z=v1.x;
+
+        this.x=v2.x;
+        this.y=v2.y;
+        this.z=v2.z;
+    }
+
     Dividef(f){
 
         if(f===0){

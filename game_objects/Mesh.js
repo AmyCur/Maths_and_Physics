@@ -54,10 +54,17 @@ export class Mesh extends TransObject {
         
         this.bufferData = mesh.bufferData;
 
-
         this.components = mesh.components;
         this.properties = mesh.properties;
         this.OnRaycast = mesh.OnRaycast;
+
+
+        // Gives the ability to parse whatever variable is required 
+        // for extra functionality.
+        // Also parses junk data that is not needed on the mesh (not really a problem)
+        for(const prop in mesh){
+            if(!this.hasOwnProperty(prop)) this[prop] = mesh[prop];
+        }
 
 
 
