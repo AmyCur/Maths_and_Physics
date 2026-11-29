@@ -11,84 +11,11 @@ import { VectorUtil } from "../util/VectorUtil.js";
 import { MathUtil } from "../util/MathUtil.js";
 
 export function CreateWalls(fb, gl) {
-
-    const texture = textures.paths.tung;
-
-
-    MeshCreator.CreateMesh(gl, {
-        shape: "cube",
-        properties: {
-            raycastable: true,
-            name: "W1",
-            texture: texture
-        },
-        components: {
-            collider: BoxCollider.default(),
-        },
-        transform: Transform.default().SetPositionf(500, 0, 0).SetScalef(1, 100, 100),
-        velocity: {
-            current: Vector3.zero(),
-        },
-        targetArray: (v) => objects.mesh.static.push(v)
-
-    });
-
-    // MeshCreator.CreateMesh(gl, {
-    //     shape: "cube",
-    //     properties: {
-    //         raycastable: true,
-    //         name: "W2",
-    //         texture: texture
-    //     },
-    //     components: {
-    //         collider: BoxCollider.default(),
-    //     },
-    //     transform: Transform.default().SetPositionf(-100, 0, 0).SetScalef(1, 100, 100),
-    //     velocity: {
-    //         current: Vector3.zero(),
-    //     },
-    //     targetArray: (v) => objects.mesh.static.push(v)
-
-    // });
-
-    // MeshCreator.CreateMesh(gl, {
-    //     shape: "cube",
-    //     properties: {
-    //         raycastable: true,
-    //         name: "W3",
-    //         texture: texture
-    //     },
-    //     components: {
-    //         collider: BoxCollider.default(),
-    //     },
-    //     transform: Transform.default().SetPositionf(0, 0, 100).SetScalef(100, 100, 1),
-    //     velocity: {
-    //         current: Vector3.zero(),
-    //     },
-    //     targetArray: (v) => objects.mesh.static.push(v)
-    // });
-
-    // MeshCreator.CreateMesh(gl, {
-    //     shape: "cube",
-    //     properties: {
-    //         raycastable: true,
-    //         name: "W4",
-    //         texture: texture
-    //     },
-    //     components: {
-    //         collider: BoxCollider.default(),
-    //     },
-    //     transform: Transform.default().SetPositionf(0, 0, -100).SetScalef(100, 12.5, 1),
-    //     velocity: {
-    //         current: Vector3.zero(),
-    //     },
-    //     targetArray: (v) => objects.mesh.static.push(v)
-    // });
 }
 
 
-function CreateGenericFloor(gl, position = Vector3.zero(), scale = new Vector3(100, 10, 200)) {
-    const texture = textures.paths.generic015;
+function CreateGenericFloor(gl, position = Vector3.zero(), scale = new Vector3(200, 10, 200)) {
+    const texture = textures.paths.c1a0_labflr;
 
     return MeshCreator.CreateMesh(gl, {
         shape: "cube",
@@ -109,12 +36,12 @@ function CreateGenericFloor(gl, position = Vector3.zero(), scale = new Vector3(1
     });
 }
 
-function CreateTunnelSegment(gl, position = Vector3.zero(), scale = new Vector3(100, 10, 200)) {
+function CreateTunnelSegment(gl, position = Vector3.zero(), scale = new Vector3(200, 10, 200)) {
     const floor = CreateGenericFloor(gl, position, scale);
 
     const wallSize = new Vector3(20, 100, scale.z);
 
-    const wTexture = textures.paths.silo2_p2;
+    const wTexture = textures.paths.babfl1;
 
     const rw = MeshCreator.CreateMesh(gl, {
         shape: "cube",
@@ -184,7 +111,7 @@ function CreateTunnelSegment(gl, position = Vector3.zero(), scale = new Vector3(
         floor: floor,
         left_wall: lw,
         right_wall: rw,
-        ceiling: rw,
+        ceiling: ceiling,
     }
 }
 
@@ -195,7 +122,7 @@ export function GenerateStaticMeshs(gl) {
 
     const floors = [];
 
-    const ts = new Vector3(100, 10, 400);
+    const ts = new Vector3(100, 10, 100);
 
     MeshCreator.CreateMesh(gl, {
         shape: "cube",
@@ -207,7 +134,7 @@ export function GenerateStaticMeshs(gl) {
         components: {
             collider: BoxCollider.default(),
         },
-        transform: Transform.default().SetPositionf(ts.x/3, 55, (ts.z / 2)).SetScalef(ts.x/3, 100, 1),
+        transform: Transform.default().SetPositionf(ts.x / 3, 55, (ts.z / 2)).SetScalef(ts.x / 3, 100, 1),
         velocity: {
             current: Vector3.zero(),
         },
@@ -225,7 +152,7 @@ export function GenerateStaticMeshs(gl) {
         components: {
             collider: BoxCollider.default(),
         },
-        transform: Transform.default().SetPositionf(0, 55, (ts.z / 2)).SetScalef(ts.x/3, 100, 1),
+        transform: Transform.default().SetPositionf(0, 55, (ts.z / 2)).SetScalef(ts.x / 3, 100, 1),
         velocity: {
             current: Vector3.zero(),
         },
@@ -243,7 +170,7 @@ export function GenerateStaticMeshs(gl) {
         components: {
             collider: BoxCollider.default(),
         },
-        transform: Transform.default().SetPositionf(-ts.x/3, 55, (ts.z / 2)).SetScalef(ts.x/3, 100, 1),
+        transform: Transform.default().SetPositionf(-ts.x / 3, 55, (ts.z / 2)).SetScalef(ts.x / 3, 100, 1),
         velocity: {
             current: Vector3.zero(),
         },
@@ -251,107 +178,225 @@ export function GenerateStaticMeshs(gl) {
 
     });
 
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 13; i++) {
 
         const tp = i - 1 >= 0 ? VectorUtil.Add(floors[i - 1].floor.transform.position, new Vector3(0, 0, -floors[i - 1].floor.transform.scale.z)) : Vector3.zero();
 
         floors.push(CreateTunnelSegment(gl, tp, ts));
     }
 
-    objects.RemoveItemFromArray(floors[floors.length-1].right_wall, objects.mesh.static);
+    const finalFloor = floors[floors.length - 1].floor;
+    objects.RemoveItemFromArray(finalFloor, objects.mesh.static);
+
+    MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "Ceiling",
+            texture: textures.paths.silo2_w1
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPositionf(ts.x / 3, 55, (ts.z / 2) + finalFloor.transform.position.z - finalFloor.transform.scale.z).SetScalef(ts.x / 3, 100, 1),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+    MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "Ceiling",
+            texture: textures.paths.silo2_p2b
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPositionf(0, 55, (ts.z / 2) + finalFloor.transform.position.z - finalFloor.transform.scale.z).SetScalef(ts.x / 3, 100, 1),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+    MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "Ceiling",
+            texture: textures.paths.silo2_w1
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPositionf(-ts.x / 3, 55, (ts.z / 2) + finalFloor.transform.position.z - finalFloor.transform.scale.z).SetScalef(ts.x / 3, 100, 1),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+    const door = floors[floors.length-1].right_wall;
+    door.properties.name="Door";
+    objects.RemoveItemFromArray(door, objects.mesh.static);
+    objects.mesh.other.push(door);
+
+    const bb = MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: false,
+            name: "ButtonBase",
+            texture: textures.paths.silo2_w1
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPositionf(finalFloor.transform.position.x, finalFloor.transform.position.y+9, finalFloor.transform.position.z).SetScalef(8,18,8),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+    MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: false,
+            name: "Door",
+            texture: textures.paths.silo2_w1
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPositionf(finalFloor.transform.position.x, finalFloor.transform.position.y+9, finalFloor.transform.position.z).SetScalef(8,18,8),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+    const button = MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "Ceiling",
+            texture: textures.paths.tung
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPositionf(bb.transform.position.x, bb.transform.position.y+(bb.transform.scale.y/2)+2.5, bb.transform.position.z).SetScalef(8,5,8),
+        velocity: {
+            current: Vector3.zero(),
+        },
+
+        targetArray: (v) => objects.mesh.static.push(v),
+        
+        OnRaycast: () => {
+            const door = objects.FindFirstByName("Door", objects.mesh.other);
+            door.transform.position = Vector3.zero();
+        },
+    });
 
 
-    // const f1 = CreateTunnelSegment(gl).floor;
-    // const f2 = CreateTunnelSegment(gl, VectorUtil.Subtract(f1.transform.position, new Vector3(0, 0, f1.transform.scale.z))).floor
-    // const f3 = CreateTunnelSegment(gl, VectorUtil.Subtract(f2.transform.position, new Vector3(0, 0, f2.transform.scale.z))).floor
 
 
+    function CreateCorners() {
+
+        const allColliders = objects.GetAllColliderObjects();
+
+        for (const mesh of allColliders) {
+
+            const cp = mesh.transform.position;
+            const scale = mesh.transform.scale;
+
+            const corners = [
+                // Bottom Front Left corner
+                new Vector3(cp.x - (scale.x / 2), cp.y - (scale.y / 2), cp.z - (scale.z / 2)),
+
+                // Bottom Front Right corner
+                new Vector3(cp.x + (scale.x / 2), cp.y - (scale.y / 2), cp.z - (scale.z / 2)),
+
+                // Top Front Left corner
+                new Vector3(cp.x - (scale.x / 2), cp.y + (scale.y / 2), cp.z - (scale.z / 2)),
+
+                // Top Front Right corner
+                new Vector3(cp.x + (scale.x / 2), cp.y + (scale.y / 2), cp.z - (scale.z / 2)),
+
+                // Bottom Back Left corner
+                new Vector3(cp.x - (scale.x / 2), cp.y - (scale.y / 2), cp.z + (scale.z / 2)),
+
+                // Bottom Back Right corner
+                new Vector3(cp.x + (scale.x / 2), cp.y - (scale.y / 2), cp.z + (scale.z / 2)),
+
+                // Top Back Left corner
+                new Vector3(cp.x - (scale.x / 2), cp.y + (scale.y / 2), cp.z + (scale.z / 2)),
+
+                // Top Back Right corner
+                new Vector3(cp.x + (scale.x / 2), cp.y + (scale.y / 2), cp.z + (scale.z / 2)),
+            ]
 
 
-    const allColliders = objects.GetAllColliderObjects();
+            // for (const cornerPos of corners) {
+            const meshPos = mesh.transform.position;
+            const meshScale = mesh.transform.scale;
 
-    for (const mesh of allColliders) {
+            const colliderPositionOffset = mesh.components.collider.offset;
+            const colliderScaleOffset = mesh.components.collider.scale;
 
-        const cp = mesh.transform.position;
-        const scale = mesh.transform.scale;
+            const colliderPos = VectorUtil.Add(meshPos, colliderPositionOffset);
+            const colliderScale = VectorUtil.MultiplyVector(meshScale, colliderScaleOffset);
 
-        const corners = [
-            // Bottom Front Left corner
-            new Vector3(cp.x - (scale.x / 2), cp.y - (scale.y / 2), cp.z - (scale.z / 2)),
+            const minBounds = VectorUtil.Subtract(colliderPos, VectorUtil.Dividef(colliderScale, 2));
+            const maxBounds = VectorUtil.Add(colliderPos, VectorUtil.Dividef(colliderScale, 2));
 
-            // Bottom Front Right corner
-            new Vector3(cp.x + (scale.x / 2), cp.y - (scale.y / 2), cp.z - (scale.z / 2)),
+            MeshCreator.CreateMesh(gl, {
+                shape: "cube",
+                properties: {
+                    raycastable: true,
+                    name: "Floor 2",
+                    texture: textures.paths.tung
+                },
+                components: {
+                    collider: BoxCollider.default(),
+                },
+                transform: Transform.default().SetPosition(minBounds).SetScalef(2, 2, 2),
+                velocity: {
+                    current: Vector3.zero(),
+                },
+                targetArray: (v) => objects.mesh.static.push(v)
 
-            // Top Front Left corner
-            new Vector3(cp.x - (scale.x / 2), cp.y + (scale.y / 2), cp.z - (scale.z / 2)),
+            })
 
-            // Top Front Right corner
-            new Vector3(cp.x + (scale.x / 2), cp.y + (scale.y / 2), cp.z - (scale.z / 2)),
+            MeshCreator.CreateMesh(gl, {
+                shape: "cube",
+                properties: {
+                    raycastable: true,
+                    name: "Floor 2",
+                    texture: textures.paths.tung
+                },
+                components: {
+                    collider: BoxCollider.default(),
+                },
+                transform: Transform.default().SetPosition(maxBounds).SetScalef(2, 2, 2),
+                velocity: {
+                    current: Vector3.zero(),
+                },
+                targetArray: (v) => objects.mesh.static.push(v)
 
-            // Bottom Back Left corner
-            new Vector3(cp.x - (scale.x / 2), cp.y - (scale.y / 2), cp.z + (scale.z / 2)),
-
-            // Bottom Back Right corner
-            new Vector3(cp.x + (scale.x / 2), cp.y - (scale.y / 2), cp.z + (scale.z / 2)),
-
-            // Top Back Left corner
-            new Vector3(cp.x - (scale.x / 2), cp.y + (scale.y / 2), cp.z + (scale.z / 2)),
-
-            // Top Back Right corner
-            new Vector3(cp.x + (scale.x / 2), cp.y + (scale.y / 2), cp.z + (scale.z / 2)),
-        ]
-
-
-        // for (const cornerPos of corners) {
-        const meshPos = mesh.transform.position;
-        const meshScale = mesh.transform.scale;
-
-        const colliderPositionOffset = mesh.components.collider.offset;
-        const colliderScaleOffset = mesh.components.collider.scale;
-
-        const colliderPos = VectorUtil.Add(meshPos, colliderPositionOffset);
-        const colliderScale = VectorUtil.MultiplyVector(meshScale, colliderScaleOffset);
-
-        const minBounds = VectorUtil.Subtract(colliderPos, VectorUtil.Dividef(colliderScale, 2));
-        const maxBounds = VectorUtil.Add(colliderPos, VectorUtil.Dividef(colliderScale, 2));
-
-        MeshCreator.CreateMesh(gl, {
-            shape: "cube",
-            properties: {
-                raycastable: true,
-                name: "Floor 2",
-                texture: textures.paths.tung
-            },
-            components: {
-                collider: BoxCollider.default(),
-            },
-            transform: Transform.default().SetPosition(minBounds).SetScalef(0.8, 0.8, 0.8),
-            velocity: {
-                current: Vector3.zero(),
-            },
-            targetArray: (v) => objects.mesh.static.push(v)
-
-        })
-
-        MeshCreator.CreateMesh(gl, {
-            shape: "cube",
-            properties: {
-                raycastable: true,
-                name: "Floor 2",
-                texture: textures.paths.tung
-            },
-            components: {
-                collider: BoxCollider.default(),
-            },
-            transform: Transform.default().SetPosition(maxBounds).SetScalef(0.8, 0.8, 0.8),
-            velocity: {
-                current: Vector3.zero(),
-            },
-            targetArray: (v) => objects.mesh.static.push(v)
-
-        })
+            })
+        }
     }
-    // }
+
+    // CreateCorners();
 
 
 

@@ -52,13 +52,13 @@ class Player extends TransObject {
             jumped: false,
             slammed: false,
 
-            UpdateState(state){
-                this[state]=true;
-                setTimeout(() => this[state]=false, 300)
+            UpdateState(state) {
+                this[state] = true;
+                setTimeout(() => this[state] = false, 300)
             }
         }
 
-        this.health = 30
+        this.health = 100
         this.jumpForce = data.jumpForce;
         this.godMode = true;
         this.devMode = false;
@@ -85,7 +85,8 @@ class Player extends TransObject {
             if (!this.dead) {
                 const attackDir = VectorUtil.GetCameraForwardVector();
 
-                console.log(attackDir.Print());
+                console.log(new Vector3(player.transform.position.x + camera.transform.position.x, player.transform.position.y + camera.transform.position.y, player.transform.position.z + camera.transform.position.z).Print())
+
 
                 const hitObj = Raycast.ShootRay({
                     startPos: new Vector3(player.transform.position.x, player.transform.position.y + camera.transform.position.y, player.transform.position.z),
@@ -96,6 +97,29 @@ class Player extends TransObject {
                 if (hitObj?.IsEnemy()) {
                     console.log("Hit");
                     hitObj.components.enemy.TakeDamage(this.attack.damage);
+                }
+
+                else if (hitObj !== null) {
+                    // {
+                    //     MeshCreator.CreateMesh(player.gl, {
+                    //         shape: "cube",
+                    //         properties: {
+                    //             raycastable: true,
+                    //             name: "Floor",
+                    //             texture: textures.paths.tung
+                    //         },
+                    //         components: {
+                    //             collider: null,
+                    //         },
+                    //         transform: Transform.default().SetPosition(hitObj.transform.position).SetScalef(20, 1000, 10),
+                    //         velocity: {
+                    //             current: Vector3.zero(),
+                    //         },
+                    //         targetArray: (v) => objects.mesh.static.push(v)
+
+                    //     });
+                    // }
+                    console.log(hitObj.transform.position);
                 }
 
 
@@ -134,15 +158,20 @@ class Player extends TransObject {
 
     Slam() {
         const mv = this.velocity.min;
-        this.velocity.min=-100;
-        this.velocity.current=Vector3.zero();
+        this.velocity.min = -100;
+        this.velocity.current = Vector3.zero();
         this.AddVelocity(new Vector3(0, -30, 0));
         const invoker = setInterval(() => {
-            if(this.Grounded()){
-                this.velocity.min=mv;
+            if (this.Grounded()) {
+                this.velocity.min = mv;
                 clearInterval(invoker);
             }
         }, 200)
+    }
+
+
+    Create() {
+
     }
 
     Dash() {
@@ -266,25 +295,25 @@ class Player extends TransObject {
 
         this.gravityScale = 0.05;
 
-        
+
         if (!this.jumping) {
             this.AddVelocity(new Vector3(0, this.jumpForce, 0));
 
-            if(this.movementStates.dashed===true){
-                
-                this.drag=new Vector3(0.8, 0.9, 0.8);
-                
+            if (this.movementStates.dashed === true) {
+
+                this.drag = new Vector3(0.8, 0.9, 0.8);
+
                 const invoker = setInterval(() => {
-                    if(this.Grounded()){
-                        this.drag=new Vector3(0.7, 0.9, 0.7);
+                    if (this.Grounded()) {
+                        this.drag = new Vector3(0.7, 0.9, 0.7);
                         clearInterval(invoker);
                     }
                 }, 200)
             }
         }
-        
-        
-        
+
+
+
         this.jumping = true;
         setTimeout(() => this.jumping = false, 600);
     }
@@ -351,7 +380,7 @@ class Player extends TransObject {
 export const player = new Player(
     {
         transform: {
-            position: new Vector3(0, 20, 0),
+            position: new Vector3(0, 20, -1000),
             rotation: new Vector3(0, 0, 0),
             scale: new Vector3(5, 20, 5)
         },

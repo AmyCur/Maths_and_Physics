@@ -23,12 +23,21 @@ export const textures = {
         silo2_p2: "/assets/0silo2_p2.png",
         out_qunst11: "/assets/out_qunst11.png",
         silo2_w1: "/assets/silo2_w1.png",
-        silo2_p2b: "/assets/0silo2_p2b.png"
+        silo2_p2b: "/assets/0silo2_p2b.png",
+        c2a4x_c1: "/assets/c2a4x_c1.png",
+        c2a4x_c3: "/assets/c2a4x_c3.png",
+        fifties_f02: "/assets/3fifties_f02.png",
+        fifties_flr02c: "/assets/fifties_flr02c.png",
+        c1a0_labflr: "/assets/c1a0_labflr.png",
+        lab1_floor4: "/assets/lab1_floor4.png",
+        generic015n: "/assets/generic015n.png",
+        babfl: "/assets/0babfl.png", 
+        babfl1: "/assets/1babfl.png",
     },
 
     loadTexture(gl, url, tileType) {
 
-        if(tileType===undefined) tileType=gl.CLAMP_TO_EDGE;
+    if(tileType===undefined) tileType=gl.CLAMP_TO_EDGE;
 
         const texture = gl.createTexture();
 

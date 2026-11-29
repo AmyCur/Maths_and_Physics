@@ -46,7 +46,7 @@ const fsSource = `
         highp vec4 tc = texture2D(uTexture, vTextureCoord);
         
         ApplyDamageColor(tc);
-        DarkenByDepth(tc);
+        // DarkenByDepth(tc);
 
         gl_FragColor = tc;
     }

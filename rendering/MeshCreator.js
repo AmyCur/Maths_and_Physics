@@ -5,9 +5,28 @@ import { Buffer } from "./Buffer.js";
 import { GetShape } from "./shapes/Shapes.js";
 
 export const MeshCreator = {
+
+  UpdateTexCoordData(mesh, data){
+    const nt = data
+    const sc = mesh.transform.scale;
+
+    // nt[21]=nt[21]*sc.z;
+
+    // for(const t of data.texCoord){
+    //   nt.push(t/sc.z);
+    // }
+    
+    
+    
+    return nt;
+  },
+
   CreateMesh(gl, meshData) {
 
     const bufferData = GetShape(meshData.shape);
+
+
+    // bufferData.texCoord=this.UpdateTexCoordData(meshData, bufferData);
 
     
     const bufferInstance = this.CreateBuffer(gl, bufferData);
@@ -26,6 +45,10 @@ export const MeshCreator = {
       //* Components
       components: meshData.components,
       properties: meshData.properties,
+
+      OnRaycast: meshData.OnRaycast,
+
+      
 
       buffers: new Buffer(
         bufferInstance.positionBuffer,

@@ -10,7 +10,7 @@ export class Objects {
         other: [],
         colliders: [],
 
-        GetAll(){
+        GetAll() {
             return this.enemies.concat(this.static, this.other);
         }
     }
@@ -21,10 +21,35 @@ export class Objects {
         core: [],
         other: [],
 
-        GetAll(){
+        GetAll() {
             return this.core.concat(this.other);
         }
 
+    }
+
+    FindAllByName(name, location) {
+        if (name === null) console.error("To find something by name, you need a name");
+
+        const objs = []
+        const target = location !== null ? location : this.GetAllTransObjects();
+
+        for (const i of target) {
+            if (i.properties.name === name) objs.push(i);
+        }
+
+        return objs.length > 0 ? objs : null;
+    }
+
+    FindFirstByName(name = null, location = null) {
+        if (name === null) console.error("To find something by name, you need a name");
+
+        const target = location !== null ? location : this.GetAllTransObjects();
+
+        for (const i of target) {
+            if (i.properties.name === name) return i;
+        }
+
+        return null;
     }
 
     GetAllColliderObjects() {
@@ -56,20 +81,20 @@ export class Objects {
         return raycastables;
     }
 
-    GetAllTransObjects(){
+    GetAllTransObjects() {
         const allMesh = this.mesh.GetAll();
         const allTrans = this.trans.GetAll();
 
         return allMesh.concat(allTrans);
     }
 
-    MoveAllObjects(){
+    MoveAllObjects() {
         const all = this.GetAllTransObjects();
-        for(let obj of all){
+        for (let obj of all) {
             obj.HandleVelocity();
         }
     }
-    
+
 }
 
 export const objects = new Objects();

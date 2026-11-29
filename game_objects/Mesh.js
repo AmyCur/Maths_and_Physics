@@ -57,6 +57,7 @@ export class Mesh extends TransObject {
 
         this.components = mesh.components;
         this.properties = mesh.properties;
+        this.OnRaycast = mesh.OnRaycast;
 
 
 

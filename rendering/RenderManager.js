@@ -146,6 +146,26 @@ export function Render(gl, programInfo) {
         RenderBuffer(gl, obj, programInfo);
     }
 
+    // {
+    //     const m = MeshCreator.CreateMesh(gl, {
+    //         shape: "cube",
+    //         properties: {
+    //             raycastable: true,
+    //             name: "Floor",
+    //             texture: textures.paths.tung
+    //         },
+    //         components: {
+    //             collider: null,
+    //         },
+    //         transform: Transform.default().SetPosition(new Vector3(player.transform.position.x, player.transform.position.y + camera.transform.position.y, player.transform.position.z)).SetScalef(3, 3, 3),
+    //         velocity: {
+    //             current: Vector3.zero(),
+    //         },
+
+    //     });
+
+    //     RenderBuffer(gl, m, programInfo);
+    // }
 
 
     // Assign the projection matrix and model view matrix

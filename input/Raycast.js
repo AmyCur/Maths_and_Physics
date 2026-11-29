@@ -77,8 +77,17 @@ export const Raycast = {
                 const hitObject = this.GetHitObject(rayVec);
 
                 // If you have return it, else keep going
-                if (hitObject?.obj != null && hitObject!==data.trans) {
-
+                if (hitObject?.obj != null && hitObject !== data.trans) {
+                    
+                    if(hitObject.obj.OnRaycast !== undefined ){
+                        console.log("FC");
+                        hitObject.obj.OnRaycast();
+                    }
+                    else{
+                        console.log(hitObject.obj.OnRaycast)
+                    }
+                    
+                    
                     //! This is a Mesh (God i wish JS had types!)
                     return hitObject.obj;
                 }
@@ -86,9 +95,5 @@ export const Raycast = {
         }
 
         return null;
-
-
-
-
     }
 }

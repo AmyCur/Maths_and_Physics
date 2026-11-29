@@ -67,12 +67,12 @@ export class TransObject {
 
         for (let f = 0; f < 1; f += increment) {
 
-            if(f>1)f=1;
+            if (f > 1) f = 1;
 
             const cornerPos = new Vector3(
-                MUtil.lerp(corners[0].x, corners[1].x, Math.floor(f*(1/increment)) % 2 === 0 ? 1 : 0),
+                MUtil.lerp(corners[0].x, corners[1].x, Math.floor(f * (1 / increment)) % 2 === 0 ? 1 : 0),
                 MUtil.lerp(corners[0].y, corners[1].y, f),
-                MUtil.lerp(corners[0].z, corners[1].z, Math.floor(f*(1/increment)) % 2 === 0 ? 1 : 0)
+                MUtil.lerp(corners[0].z, corners[1].z, Math.floor(f * (1 / increment)) % 2 === 0 ? 1 : 0)
             )
 
             const tp = VectorUtil.Add(cornerPos, cv);
@@ -80,8 +80,8 @@ export class TransObject {
                 const meshPos = mesh.transform.position;
                 const meshScale = mesh.transform.scale;
 
-                const colliderPositionOffset = mesh.components.collider.offset;
-                const colliderScaleOffset = mesh.components.collider.scale;
+                const colliderPositionOffset = mesh.components.collider !== null ? mesh.components.collider.offset : Vector3.zero();
+                const colliderScaleOffset = mesh.components.collider !== null ? mesh.components.collider.scale : Vector3.one();
 
                 const colliderPos = VectorUtil.Add(meshPos, colliderPositionOffset);
                 const colliderScale = VectorUtil.MultiplyVector(meshScale, colliderScaleOffset);
@@ -122,14 +122,14 @@ export class TransObject {
     }
 
     ClampVelocityByCollision() {
-        if(this.IsColliding()) return Vector3.zero();
+        if (this.IsColliding()) return Vector3.zero();
         return this.velocity.current;
 
     }
 
     Move() {
         // If colliding after movement (i.e object spawned on mobing object without collision checking) move backwards
-        if(this.IsColliding()) this.transform.position = VectorUtil.Subtract(this.transform.position, this.velocity.current);
+        if (this.IsColliding()) this.transform.position = VectorUtil.Subtract(this.transform.position, this.velocity.current);
         this.transform.position.Add(this.ClampVelocityByCollision());
     }
 
@@ -164,11 +164,11 @@ export class TransObject {
         const obj = Raycast.ShootRay({
             startPos: this.transform.position,
             direction: Vector3.down(),
-            maxRange: this.transform.scale.y/2,
+            maxRange: this.transform.scale.y / 2,
             trans: this
         });
 
 
-        return obj !== null && !obj?.components.collider.isTrigger;
+        return obj !== null && !obj.components.collider?.isTrigger;
     }
 }
