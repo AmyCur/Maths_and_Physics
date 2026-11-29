@@ -5,6 +5,7 @@ import { textures } from "../rendering/Textures.js";
 import { player } from "./Player.js";
 import { Mat4 } from "../vectors/Mat4.js";
 import { Vector3 } from "../vectors/Vector3.js";
+import {Global} from "../util/Global.js";
 
 
 "use strict";
@@ -40,7 +41,7 @@ export class Mesh extends TransObject {
         return mm;
     }
 
-    constructor(mesh) {
+    constructor(mesh, gl) {
 
         super({
             transform: mesh.transform,
@@ -60,11 +61,11 @@ export class Mesh extends TransObject {
 
 
         if (mesh.properties.texture !== undefined) {
-            this.texture = textures.loadTexture(player.gl, mesh.properties.texture);
+            this.texture = textures.loadTexture(gl, mesh.properties.texture);
         }
 
         else {
-            this.texture = textures.loadTexture(player.gl, textures.paths.null);
+            this.texture = textures.loadTexture(gl, textures.paths.null);
         }
 
     }

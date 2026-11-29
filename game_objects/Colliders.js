@@ -8,7 +8,7 @@ export class BoxCollider {
 
     static default = () => new BoxCollider(Vector3.zero(), Vector3.one());
 
-    constructor(offset, scale, trigger=false) {
+    constructor(offset=Vector3.zero(), scale=Vector3.one(), trigger=false) {
         this.offset = offset;
         this.scale = scale;
         this.trigger=trigger;

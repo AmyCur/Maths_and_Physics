@@ -79,18 +79,7 @@ export function InitRendering() {
 
     const fb = GenerateStaticMeshs(gl);
 
-    const walls = CreateWalls(fb, gl);
-
-
-    // for (let i = 0; i < walls.length; i++) {
-    //     const wall = walls[i];
-
-    //     walls[i].components.collider = new BoxCollider(Vector3.zero(), new Vector3(1.1, 1.1, 1.1))
-
-    // }
-
-    // console.log(walls);
-
+    CreateWalls(fb, gl);
 
     return {
         gl: gl,
@@ -101,11 +90,7 @@ export function InitRendering() {
 
 //#region Rendering Each Frame
 
-
-
-
-
-function CreateMatricies(gl) {
+function CreateMatricies() {
     // Get scene settings
 
     // Init projection matrix
@@ -143,6 +128,8 @@ function ResetBuffers() {
 }
 
 export function Render(gl, programInfo) {
+
+
     ResetBuffers();
 
     // console.log(objects.GetAllObjects());
@@ -159,7 +146,7 @@ export function Render(gl, programInfo) {
         RenderBuffer(gl, obj, programInfo);
     }
 
-    
+
 
     // Assign the projection matrix and model view matrix
     //? Note that the mode matrix (not the mode view matrix) is set on a per buffer basis
@@ -201,13 +188,16 @@ export function Render(gl, programInfo) {
 
 function RenderBuffer(gl, mesh, programInfo, vertexCount = 36) {
 
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+
     const modelMatrix = mesh.InitModelMatrix();
     const modelDist = VectorUtil.GetLength(VectorUtil.Subtract(mesh.transform.position, player.transform.position));
 
+    gl.useProgram(programInfo.program);
 
     gl.uniform1f(
         programInfo.uniformLocations.uDepth,
-        MUtil.clamp(modelDist/500,0,1)
+        MUtil.clamp(modelDist / 400, 0, 0.9)
     )
 
     //* Set the modelMatrix (NOT MODEL VIEW MATRIX)
@@ -220,22 +210,17 @@ function RenderBuffer(gl, mesh, programInfo, vertexCount = 36) {
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.buffers.index);
 
+    gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, mesh.texture);
-    gl.uniform1i(programInfo.uniformLocations.uSampler, 0);
+    gl.uniform1i(programInfo.uniformLocations.uTexture, 0);
 
     setPositionAttribute(gl, mesh.buffers, programInfo);
     setTextureAttribute(gl, mesh.buffers, programInfo);
 
-    gl.useProgram(programInfo.program);
-
-
-
     //! RENDERING
 
     {
-        const type = gl.UNSIGNED_SHORT;
-        const offset = 0;
-        gl.drawElements(gl.TRIANGLES, vertexCount, type, offset);
+        gl.drawElements(gl.TRIANGLES, vertexCount, gl.UNSIGNED_SHORT, 0);
     }
 }
 
@@ -267,7 +252,9 @@ function setTextureAttribute(gl, buffers, programInfo) {
     const normalize = false; // don't normalize
     const stride = 0; // how many bytes to get from one set to the next
     const offset = 0; // how many bytes inside the buffer to start from
+
     gl.bindBuffer(gl.ARRAY_BUFFER, buffers.texCoord);
+
     gl.vertexAttribPointer(
         programInfo.attribLocations.textureCoord,
         num,
@@ -276,6 +263,7 @@ function setTextureAttribute(gl, buffers, programInfo) {
         stride,
         offset,
     );
+
     gl.enableVertexAttribArray(programInfo.attribLocations.textureCoord);
 }
 //#endregion

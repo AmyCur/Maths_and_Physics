@@ -8,6 +8,7 @@ import { GetCube } from "./shapes/Cube.js";
 import { Transform } from "../game_objects/Transform.js";
 import { player } from "../game_objects/Player.js";
 import { VectorUtil } from "../util/VectorUtil.js";
+import { MathUtil } from "../util/MathUtil.js";
 
 export function CreateWalls(fb, gl) {
 
@@ -85,13 +86,11 @@ export function CreateWalls(fb, gl) {
     // });
 }
 
-export function GenerateStaticMeshs(gl) {
 
-    const texture = textures.paths.stone;
+function CreateGenericFloor(gl, position = Vector3.zero(), scale = new Vector3(100, 10, 200)) {
+    const texture = textures.paths.generic015;
 
-    const buffer = GetCube();
-    //  buffer, { collider: BoxCollider.default() }, { name: "floor", raycastable: true, texture: textures.loadTexture(gl, textures.paths.stone) }
-    const fb = MeshCreator.CreateMesh(gl, {
+    return MeshCreator.CreateMesh(gl, {
         shape: "cube",
         properties: {
             raycastable: true,
@@ -101,7 +100,38 @@ export function GenerateStaticMeshs(gl) {
         components: {
             collider: BoxCollider.default(),
         },
-        transform: Transform.default().SetPosition(Vector3.zero()).SetScalef(1000, 1, 1000),
+        transform: Transform.default().SetPosition(position).SetScale(scale),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+}
+
+function CreateTunnelSegment(gl, position = Vector3.zero(), scale = new Vector3(100, 10, 200)) {
+    const floor = CreateGenericFloor(gl, position, scale);
+
+    const wallSize = new Vector3(20, 100, scale.z);
+
+    const wTexture = textures.paths.silo2_p2;
+
+    const rw = MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "W1",
+            texture: wTexture
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPosition(VectorUtil.Add(position, new Vector3
+            (
+                (scale.x / 2) + scale.y,
+                (wallSize.y / 2) + (scale.y / 2),
+                0
+            ))).SetScale(wallSize),
         velocity: {
             current: Vector3.zero(),
         },
@@ -109,17 +139,75 @@ export function GenerateStaticMeshs(gl) {
 
     });
 
-    MeshCreator.CreateMesh(gl, {
+    const lw = MeshCreator.CreateMesh(gl, {
         shape: "cube",
         properties: {
             raycastable: true,
-            name: "Floor",
-            texture: texture
+            name: "W2",
+            texture: wTexture
         },
         components: {
             collider: BoxCollider.default(),
         },
-        transform: Transform.default().SetPosition(VectorUtil.Add(fb.transform.position, fb.transform.scale)).SetScalef(100, 1, 100),
+        transform: Transform.default().SetPosition(VectorUtil.Add(position, new Vector3
+            (
+                -(scale.x / 2) - scale.y,
+                (wallSize.y / 2) + (scale.y / 2),
+                0
+            ))).SetScale(wallSize),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+    const ceiling = MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "Ceiling",
+            texture: textures.paths.silo2_w1
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPosition(VectorUtil.Add(position, new Vector3(0, 110, 0))).SetScalef(scale.x, 10, scale.z).SetRotationf(0, 90 * MathUtil.Deg2Rad, 0),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+    return {
+        floor: floor,
+        left_wall: lw,
+        right_wall: rw,
+        ceiling: rw,
+    }
+}
+
+export function GenerateStaticMeshs(gl) {
+
+
+    const buffer = GetCube();
+
+    const floors = [];
+
+    const ts = new Vector3(100, 10, 400);
+
+    MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "Ceiling",
+            texture: textures.paths.silo2_w1
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPositionf(ts.x/3, 55, (ts.z / 2)).SetScalef(ts.x/3, 100, 1),
         velocity: {
             current: Vector3.zero(),
         },
@@ -132,12 +220,12 @@ export function GenerateStaticMeshs(gl) {
         properties: {
             raycastable: true,
             name: "Ceiling",
-            texture: texture
+            texture: textures.paths.silo2_p2b
         },
         components: {
             collider: BoxCollider.default(),
         },
-        transform: Transform.default().SetPositionf(0, 100, 0).SetScalef(100, 300, 100),
+        transform: Transform.default().SetPositionf(0, 55, (ts.z / 2)).SetScalef(ts.x/3, 100, 1),
         velocity: {
             current: Vector3.zero(),
         },
@@ -149,19 +237,36 @@ export function GenerateStaticMeshs(gl) {
         shape: "cube",
         properties: {
             raycastable: true,
-            name: "Floor 2",
-            texture: texture
+            name: "Ceiling",
+            texture: textures.paths.silo2_w1
         },
         components: {
             collider: BoxCollider.default(),
         },
-        transform: Transform.default().SetPositionf(0, 10, -200).SetScalef(100, 1, 100),
+        transform: Transform.default().SetPositionf(-ts.x/3, 55, (ts.z / 2)).SetScalef(ts.x/3, 100, 1),
         velocity: {
             current: Vector3.zero(),
         },
         targetArray: (v) => objects.mesh.static.push(v)
 
     });
+
+    for (let i = 0; i < 5; i++) {
+
+        const tp = i - 1 >= 0 ? VectorUtil.Add(floors[i - 1].floor.transform.position, new Vector3(0, 0, -floors[i - 1].floor.transform.scale.z)) : Vector3.zero();
+
+        floors.push(CreateTunnelSegment(gl, tp, ts));
+    }
+
+    objects.RemoveItemFromArray(floors[floors.length-1].right_wall, objects.mesh.static);
+
+
+    // const f1 = CreateTunnelSegment(gl).floor;
+    // const f2 = CreateTunnelSegment(gl, VectorUtil.Subtract(f1.transform.position, new Vector3(0, 0, f1.transform.scale.z))).floor
+    // const f3 = CreateTunnelSegment(gl, VectorUtil.Subtract(f2.transform.position, new Vector3(0, 0, f2.transform.scale.z))).floor
+
+
+
 
     const allColliders = objects.GetAllColliderObjects();
 
@@ -252,5 +357,5 @@ export function GenerateStaticMeshs(gl) {
 
 
 
-    return fb;
+    return floors[0].floor;
 }

@@ -111,7 +111,6 @@ class Player extends TransObject {
         let t = 0;
         const cp = camera.transform.position.y;
 
-        // Minecraft reference
         const interval = setInterval(() => {
             camera.transform.position = new Vector3(camera.transform.position.x, MUtil.lerp(cp, 0, t), camera.transform.position.z);
             t += 0.005;
@@ -352,7 +351,7 @@ class Player extends TransObject {
 export const player = new Player(
     {
         transform: {
-            position: new Vector3(0, 200, -200),
+            position: new Vector3(0, 20, 0),
             rotation: new Vector3(0, 0, 0),
             scale: new Vector3(5, 20, 5)
         },

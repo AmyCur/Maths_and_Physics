@@ -46,7 +46,7 @@ class Camera extends TransObject {
     LockMouse(canvas) {
         canvas.addEventListener("mousedown", async () => {
             await canvas.requestPointerLock({
-                unadjustedMovement: true,
+                unadjustedMovement: false,
             });
         });
     }
@@ -77,5 +77,5 @@ export const camera = new Camera({
     fov: 45,
     canvas: document.getElementById("gl-canvas"),
     zNear: 0.001,
-    zFar: 1000
+    zFar: 10_000
 });

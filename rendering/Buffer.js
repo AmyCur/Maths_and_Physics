@@ -78,7 +78,5 @@ export class Buffer {
         this.position = position,
         this.texCoord = texCoord,
         this.index = index;
-
-
     }
 }

@@ -18,11 +18,20 @@ export const textures = {
         null: "/assets/null.png",
         health_pack: "/assets/health_pack.png",
         tung: "/assets/tung.png",
-        grass: "/assets/grass.png"
+        grass: "/assets/grass.png",
+        generic015: "/assets/generic015p.png",
+        silo2_p2: "/assets/0silo2_p2.png",
+        out_qunst11: "/assets/out_qunst11.png",
+        silo2_w1: "/assets/silo2_w1.png",
+        silo2_p2b: "/assets/0silo2_p2b.png"
     },
 
-    loadTexture(gl, url) {
+    loadTexture(gl, url, tileType) {
+
+        if(tileType===undefined) tileType=gl.CLAMP_TO_EDGE;
+
         const texture = gl.createTexture();
+
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
 
@@ -44,11 +53,26 @@ export const textures = {
             gl.bindTexture(gl.TEXTURE_2D, texture);
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
 
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+            if(isPowerOf2(image.width) && isPowerOf2(image.height)){
+                gl.generateMipmap(gl.TEXTURE_2D);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            }
+            else{
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);     
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, tileType);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, tileType);
+            }
         }
 
+
         return texture;
+    },
+
+    IsPowerOf2(x){
+        return (x & (x-1)) === 0;
     },
 
     GetRandomTexture() {

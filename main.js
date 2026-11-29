@@ -9,11 +9,15 @@ import { objects } from "./game_objects/Objects.js";
 import { Vector3 } from "./vectors/Vector3.js";
 import { UIManager } from "./UI/UIManager.js";
 import { MedKit } from "./game_objects/MedKit.js";  
+import {Global} from "./util/Global.js";
 
 
 function Main() {
     const rendering = InitRendering();
     const gl = rendering.gl;
+    
+    Global.gl=gl;
+
     const programInfo = rendering.programInfo;
     
     MedKit.CreateNewMedKit(gl);

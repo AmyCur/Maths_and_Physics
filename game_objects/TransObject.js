@@ -63,14 +63,16 @@ export class TransObject {
         const corners = this.GetCorners();
         const allColliders = objects.GetAllColliderObjects();
 
-        for (let f = 0; f < 1; f += 0.01) {
+        const increment = 0.005;
+
+        for (let f = 0; f < 1; f += increment) {
 
             if(f>1)f=1;
 
             const cornerPos = new Vector3(
-                MUtil.lerp(corners[0].x, corners[1].x, f),
+                MUtil.lerp(corners[0].x, corners[1].x, Math.floor(f*(1/increment)) % 2 === 0 ? 1 : 0),
                 MUtil.lerp(corners[0].y, corners[1].y, f),
-                MUtil.lerp(corners[0].z, corners[1].z, f)
+                MUtil.lerp(corners[0].z, corners[1].z, Math.floor(f*(1/increment)) % 2 === 0 ? 1 : 0)
             )
 
             const tp = VectorUtil.Add(cornerPos, cv);
@@ -88,7 +90,7 @@ export class TransObject {
                 const maxBounds = VectorUtil.Add(colliderPos, VectorUtil.Dividef(colliderScale, 2));
 
 
-                for (let t = 0; t < 1; t += 0.05) {
+                for (let t = 0; t < 1; t += 0.01) {
 
                     const vLerp = new Vector3(
                         MUtil.lerp(cornerPos.x, tp.x, t),
@@ -104,7 +106,7 @@ export class TransObject {
                         // this.(VectorUtil.Invert(this.velocity.current));
 
                         vel.x = 0/*MUtil.clamp(vel.x, xNeg ? 0 : this.velocity.min, xNeg ? this.velocity.max : 0);*/
-                        vel.y = 0; MUtil.clamp(vel.y, yNeg ? 0 : this.velocity.min, yNeg ? this.velocity.max : 0);
+                        vel.y = 0;/*MUtil.clamp(vel.y, yNeg ? 0 : this.velocity.min, yNeg ? this.velocity.max : 0);*/
                         vel.z = 0/*MUtil.clamp(vel.z, zNeg ? 0 : this.velocity.min, zNeg ? this.velocity.max : 0);*/
 
                         return true;
@@ -162,7 +164,7 @@ export class TransObject {
         const obj = Raycast.ShootRay({
             startPos: this.transform.position,
             direction: Vector3.down(),
-            maxRange: (this.transform.scale.y),
+            maxRange: this.transform.scale.y/2,
             trans: this
         });
 

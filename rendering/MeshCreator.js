@@ -9,6 +9,7 @@ export const MeshCreator = {
 
     const bufferData = GetShape(meshData.shape);
 
+    
     const bufferInstance = this.CreateBuffer(gl, bufferData);
 
     if(meshData.properties===undefined) meshData.properties=Mesh.defaultProperties();
@@ -31,7 +32,7 @@ export const MeshCreator = {
         bufferInstance.textureBuffer,
         bufferInstance.indexBuffer,
       ),
-    });
+    }, gl);
 
     if(meshData.targetArray!==undefined) meshData.targetArray(mesh);
 
@@ -73,24 +74,10 @@ export const MeshCreator = {
     const textureCoordBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, textureCoordBuffer);
 
-    const tc = [
-      // Front
-      0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0,
-      // Back
-      0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0,
-      // Top
-      0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0,
-      // Bottom
-      0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0,
-      // Right
-      0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0,
-      // Left
-      0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0,
-    ];
 
     gl.bufferData(
       gl.ARRAY_BUFFER,
-      new Float32Array(tc),
+      new Float32Array(texCoords),
       gl.STATIC_DRAW,
     );
 
