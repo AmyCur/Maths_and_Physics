@@ -82,10 +82,10 @@ class Player extends TransObject {
 
         // I kinda love this
         this.attack = new Attack(0.3, 10, () => {
+            console.log(objects);
             if (!this.dead) {
                 const attackDir = VectorUtil.GetCameraForwardVector();
 
-                console.log(new Vector3(player.transform.position.x + camera.transform.position.x, player.transform.position.y + camera.transform.position.y, player.transform.position.z + camera.transform.position.z).Print())
 
 
                 const hitObj = Raycast.ShootRay({
@@ -119,7 +119,7 @@ class Player extends TransObject {
 
                     //     });
                     // }
-                    console.log(hitObj.transform.position);
+                    console.log(hitObj);
                 }
 
 
@@ -332,7 +332,7 @@ class Player extends TransObject {
 
 
     Update() {
-
+        if(input.GetKeyThisFrame("KeyG")) console.log(this.transform.position);
 
         if (this.transform.position.y < -300) {
             this.transform.position = new Vector3(0, 20, 0);
@@ -380,7 +380,7 @@ class Player extends TransObject {
 export const player = new Player(
     {
         transform: {
-            position: new Vector3(0, 20, -1000),
+            position: new Vector3(244, 70, -750),
             rotation: new Vector3(0, 0, 0),
             scale: new Vector3(5, 20, 5)
         },

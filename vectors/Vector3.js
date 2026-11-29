@@ -35,6 +35,24 @@ export class Vector3 {
         return [this.x, this.y, this.z];
     }
 
+    ZY() {
+        const v = this;
+        v.y=0;
+        return v;
+    }
+
+    ZX() {
+        const v = this;
+        v.x=0;
+        return v;
+    }
+
+    ZZ() {
+        const v = this;
+        v.z=0;
+        return v;
+    }
+
     // Swap X Z
     SXZ(){
         const v1 = this;
@@ -42,9 +60,7 @@ export class Vector3 {
         v2.x=v1.z;
         v2.z=v1.x;
 
-        this.x=v2.x;
-        this.y=v2.y;
-        this.z=v2.z;
+        return v2;
     }
 
     Dividef(f){

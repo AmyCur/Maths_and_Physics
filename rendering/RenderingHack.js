@@ -37,7 +37,7 @@ function CreateGenericFloor(gl, position = Vector3.zero(), scale = new Vector3(2
     });
 }
 
-function CreateTunnelSegment(gl, position = Vector3.zero(), scale = new Vector3(200, 10, 200), rotated = false) {
+function CreateTunnelSegment(gl, position = Vector3.zero(), scale = new Vector3(200, 10, 200)) {
     const floor = CreateGenericFloor(gl, position, scale);
 
     const wallSize = new Vector3(20, 100, scale.z);
@@ -137,7 +137,7 @@ function CreateRotatedTunnelSegment(gl, position = Vector3.zero(), scale = new V
             (
                 0,
                 (wallSize.y / 2) + (scale.y / 2),
-                (scale.z/2)+scale.y
+                (scale.z / 2) + scale.y
             ))).SetScale(wallSize),
         velocity: {
             current: Vector3.zero(),
@@ -160,8 +160,8 @@ function CreateRotatedTunnelSegment(gl, position = Vector3.zero(), scale = new V
             (
                 0,
                 (wallSize.y / 2) + (scale.y / 2),
-                -(scale.z/2)-scale.y
-                
+                -(scale.z / 2) - scale.y
+
             ))).SetScale(wallSize),
         velocity: {
             current: Vector3.zero(),
@@ -322,6 +322,7 @@ export function GenerateStaticMeshs(gl) {
     });
 
     const door = floors[floors.length - 1].right_wall;
+    door.transform.position = new Vector3(0, 10000, 0);
     door.properties.name = "Door";
     objects.RemoveItemFromArray(door, objects.mesh.static);
     objects.mesh.other.push(door);
@@ -397,17 +398,238 @@ export function GenerateStaticMeshs(gl) {
         },
     });
     //#endregion
-    const f = floors[floors.length-1];
+    const f = floors[floors.length - 1];
     floors = [f];
 
-    for (let i = 0; i < 12; i++) {
+    const div = MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "Ceiling",
+            texture: textures.paths.tung
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPosition(VectorUtil.Add(f.floor.transform.position, new Vector3(f.floor.transform.scale.x / 2 + 10, 0, 0))).SetScale(new Vector3(20, ts.y, ts.x)),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
 
-        const tp = i - 1 >= 0 ? VectorUtil.Add(floors[i - 1].floor.transform.position, new Vector3(floors[i-1].floor.transform.scale.x, 0, 0)) : VectorUtil.Add(f.floor.transform.position, new Vector3(ts.x*1.5,0,0));
+    });
 
-        floors.push(CreateRotatedTunnelSegment(gl, tp, ts.SXZ()));
+
+
+    //#region  Pillars
+
+    //* Inner
+
+    MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "C",
+            texture: textures.paths.babfl
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPosition(VectorUtil.Add(f.floor.transform.position.ZY(), new Vector3(ts.x / 2, 0, ts.z / 2))).SetScalef(10, 300, 10),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+
+    MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "C",
+            texture: textures.paths.babfl
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPosition(VectorUtil.Add(f.floor.transform.position.ZY(), new Vector3(ts.x / 2, 0, -ts.z / 2))).SetScalef(10, 300, 10),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+    //* Outer
+
+    MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "C",
+            texture: textures.paths.babfl
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPosition(VectorUtil.Add(f.floor.transform.position.ZY(), new Vector3(ts.x / 2 + 20, 0, ts.z / 2))).SetScalef(10, 300, 10),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+    MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "C",
+            texture: textures.paths.babfl
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPosition(VectorUtil.Add(f.floor.transform.position.ZY(), new Vector3(ts.x / 2 + 20, 0, -ts.z / 2))).SetScalef(10, 300, 10),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+    //#endregion
+
+
+    //#region  9x9
+    const firstTile = MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "Ceiling",
+            texture: textures.paths.fifties_f02
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPosition(VectorUtil.Add(div.transform.position, new Vector3(div.transform.scale.x + (ts.z / 2) - ts.y, 0, 0))).SetScale(ts.SXZ()),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+    const secondTile = MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "Ceiling",
+            texture: textures.paths.fifties_f02
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPosition(VectorUtil.Add(firstTile.transform.position, new Vector3(firstTile.transform.scale.x, 0, 0))).SetScale(ts.SXZ()),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+    const thirdTile = MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "Ceiling",
+            texture: textures.paths.fifties_f02
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPosition(VectorUtil.Add(secondTile.transform.position, new Vector3(secondTile.transform.scale.x, 0, 0))).SetScale(ts.SXZ()),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+    const tiles = [firstTile, secondTile, thirdTile];
+    const tileGrid = [
+        [null, firstTile, null],
+        [null, secondTile, null],
+        [null, thirdTile, null]
+    ]
+
+    for (let i = 0; i < tiles.length; ++i) {
+        const tile = tiles[i];
+        for (let j = 0; j < 3; j += 2) {
+            console.log(j);
+            tileGrid[i][j] = MeshCreator.CreateMesh(gl, {
+                shape: "cube",
+                properties: {
+                    raycastable: true,
+                    name: i === 2 ? "Ceiling" : "L",
+                    texture: textures.paths.fifties_f02
+                },
+                components: {
+                    collider: BoxCollider.default(),
+                },
+                transform: Transform.default().SetPosition(VectorUtil.Add(tile.transform.position, new Vector3(0, 0, tile.transform.scale.z * (j === 0 ? 1 : -1)))).SetScale(ts.SXZ()),
+                velocity: {
+                    current: Vector3.zero(),
+                },
+                targetArray: (v) => objects.mesh.static.push(v)
+            });
+
+        }
     }
 
-    const finalFloor2 = floors[floors.length - 1].floor;
+    const rampHold = tileGrid[1][2];
+
+    
+    MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "Ceiling",
+            texture: textures.paths.fifties_f02
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPosition(VectorUtil.Add(rampHold.transform.position, new Vector3(0, 12.5, (ts.SXZ().z/2)-10))).SetScale(new Vector3(ts.SXZ().x, ts.SXZ().y, ts.SXZ().z*2)).SetRotationf(22.5*MathUtil.Deg2Rad,0,0),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+       MeshCreator.CreateMesh(gl, {
+        shape: "cube",
+        properties: {
+            raycastable: true,
+            name: "Ceiling",
+            texture: textures.paths.fifties_f02
+        },
+        components: {
+            collider: BoxCollider.default(),
+        },
+        transform: Transform.default().SetPosition(VectorUtil.Add(rampHold.transform.position, new Vector3(0, rampHold.transform.scale.z/2, -rampHold.transform.scale.z))).SetScale(ts.SXZ()),
+        velocity: {
+            current: Vector3.zero(),
+        },
+        targetArray: (v) => objects.mesh.static.push(v)
+
+    });
+
+
+    console.log(tileGrid);
+
 
 
 
