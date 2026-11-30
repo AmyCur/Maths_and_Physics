@@ -16,7 +16,7 @@ import { Global } from "../util/Global.js";
 function CreateGenericFloor(position = Vector3.zero(), scale = new Vector3(200, 10, 200)) {
     const texture = textures.paths.c1a0_labflr;
 
-    return MeshCreator.CreateStandardMesh( {
+    return MeshCreator.CreateStandardMesh({
         texture: texture,
         transform: Transform.default().SetPosition(position).SetScale(scale),
     });
@@ -29,7 +29,7 @@ function CreateTunnelSegment(position = Vector3.zero(), scale = new Vector3(200,
 
     const wTexture = textures.paths.babfl1;
 
-    const rw = MeshCreator.CreateStandardMesh( {
+    const rw = MeshCreator.CreateStandardMesh({
 
         texture: wTexture,
 
@@ -43,7 +43,7 @@ function CreateTunnelSegment(position = Vector3.zero(), scale = new Vector3(200,
 
     });
 
-    const lw = MeshCreator.CreateStandardMesh( {
+    const lw = MeshCreator.CreateStandardMesh({
 
         texture: wTexture,
 
@@ -58,11 +58,11 @@ function CreateTunnelSegment(position = Vector3.zero(), scale = new Vector3(200,
 
     });
 
-    const ceiling = MeshCreator.CreateStandardMesh( {
+    const ceiling = MeshCreator.CreateStandardMesh({
 
         texture: textures.paths.silo2_w1,
 
-        transform: Transform.default().SetPosition(VectorUtil.Add(position, new Vector3(0, 110, 0))).SetScalef(scale.x, 10, scale.z).SetRotationf(0, 90 * MathUtil.Deg2Rad, 0),
+        transform: Transform.default().SetPosition(VectorUtil.Add(position, new Vector3(0, 109, 0))).SetScalef(scale.x, 10, scale.z).SetRotationf(0, 90 * MathUtil.Deg2Rad, 0),
 
 
     });
@@ -115,30 +115,30 @@ export function GenerateStaticMeshs() {
 
     const finalFloor = floors[floors.length - 1].floor;
 
-    MeshCreator.CreateStandardMesh( {
+    MeshCreator.CreateStandardMesh({
 
         texture: textures.paths.silo2_w1,
 
-        transform: Transform.default().SetPositionf(ts.x / 3, 55, (ts.z / 2) + finalFloor.transform.position.z - finalFloor.transform.scale.z).SetScalef(ts.x / 3, 100, 1),
+        transform: Transform.default().SetPositionf(ts.x / 3, 55, (ts.z / 2) + finalFloor.transform.position.z - finalFloor.transform.scale.z+3).SetScalef(ts.x / 3, 100, 1),
 
 
     });
 
-    MeshCreator.CreateStandardMesh( {
+    MeshCreator.CreateStandardMesh({
 
         texture: textures.paths.silo2_p2b,
 
-        transform: Transform.default().SetPositionf(0, 55, (ts.z / 2) + finalFloor.transform.position.z - finalFloor.transform.scale.z).SetScalef(ts.x / 3, 100, 1),
+        transform: Transform.default().SetPositionf(0, 55, (ts.z / 2) + finalFloor.transform.position.z - finalFloor.transform.scale.z+3).SetScalef(ts.x / 3, 100, 1),
 
 
     });
 
-    MeshCreator.CreateStandardMesh( {
+    MeshCreator.CreateStandardMesh({
 
         texture: textures.paths.silo2_w1,
 
 
-        transform: Transform.default().SetPositionf(-ts.x / 3, 55, (ts.z / 2) + finalFloor.transform.position.z - finalFloor.transform.scale.z).SetScalef(ts.x / 3, 100, 1),
+        transform: Transform.default().SetPositionf(-ts.x / 3, 55, (ts.z / 2) + finalFloor.transform.position.z - finalFloor.transform.scale.z+3).SetScalef(ts.x / 3, 100, 1),
 
 
     });
@@ -150,7 +150,7 @@ export function GenerateStaticMeshs() {
     objects.RemoveItemFromArray(door, objects.mesh.static);
     objects.mesh.other.push(door);
 
-    const bb = MeshCreator.CreateStandardMesh( {
+    const bb = MeshCreator.CreateStandardMesh({
 
         texture: textures.paths.silo2_w1,
 
@@ -159,7 +159,7 @@ export function GenerateStaticMeshs() {
 
     });
 
-    MeshCreator.CreateStandardMesh( {
+    MeshCreator.CreateStandardMesh({
 
         texture: textures.paths.silo2_w1,
 
@@ -218,63 +218,21 @@ export function GenerateStaticMeshs() {
 
 
 
-    //#region  Pillars
 
-    //* Inner
-
-    console.log(f);
-
-    MeshCreator.CreateStandardMesh( {
-
-        texture: textures.paths.babfl,
-
-        transform: Transform.default().SetPosition(VectorUtil.Add(f.floor.transform.position.ZY(), new Vector3(ts.x / 2, 0, ts.z / 2))).SetScalef(10, 300, 10),
-
-
-    });
-
-
-    MeshCreator.CreateStandardMesh( {
-
-        texture: textures.paths.babfl,
-
-        transform: Transform.default().SetPosition(VectorUtil.Add(f.floor.transform.position.ZY(), new Vector3(ts.x / 2, 0, -ts.z / 2))).SetScalef(10, 300, 10),
-
-
-    });
-
-    //* Outer
-
-    MeshCreator.CreateStandardMesh( {
-
-        texture: textures.paths.babfl,
-        transform: Transform.default().SetPosition(VectorUtil.Add(f.floor.transform.position.ZY(), new Vector3(ts.x / 2 + 20, 0, ts.z / 2))).SetScalef(10, 300, 10),
-
-
-    });
-
-    MeshCreator.CreateStandardMesh( {
-
-        texture: textures.paths.babfl,
-        transform: Transform.default().SetPosition(VectorUtil.Add(f.floor.transform.position.ZY(), new Vector3(ts.x / 2 + 20, 0, -ts.z / 2))).SetScalef(10, 300, 10),
-
-
-    });
-    //#endregion
 
     //#region  9x9
 
-    const firstTile = MeshCreator.CreateStandardMesh( {
+    const firstTile = MeshCreator.CreateStandardMesh({
         texture: textures.paths.fifties_f02,
         transform: Transform.default().SetPosition(VectorUtil.Add(div.transform.position, new Vector3(div.transform.scale.x + (ts.z / 2) - ts.y, 0, 0))).SetScale(ts.SXZ()),
     });
 
-    const secondTile = MeshCreator.CreateStandardMesh( {
+    const secondTile = MeshCreator.CreateStandardMesh({
         texture: textures.paths.fifties_f02,
         transform: Transform.default().SetPosition(VectorUtil.Add(firstTile.transform.position, new Vector3(firstTile.transform.scale.x, 0, 0))).SetScale(ts.SXZ()),
     });
 
-    const thirdTile = MeshCreator.CreateStandardMesh( {
+    const thirdTile = MeshCreator.CreateStandardMesh({
         texture: textures.paths.fifties_f02,
         transform: Transform.default().SetPosition(VectorUtil.Add(secondTile.transform.position, new Vector3(secondTile.transform.scale.x, 0, 0))).SetScale(ts.SXZ()),
     });
@@ -290,7 +248,7 @@ export function GenerateStaticMeshs() {
         const tile = tiles[i];
         for (let j = 0; j < 3; j += 2) {
             console.log(j);
-            tileGrid[i][j] = MeshCreator.CreateStandardMesh( {
+            tileGrid[i][j] = MeshCreator.CreateStandardMesh({
                 texture: textures.paths.fifties_f02,
                 transform: Transform.default().SetPosition(VectorUtil.Add(tile.transform.position, new Vector3(0, 0, tile.transform.scale.z * (j === 0 ? 1 : -1)))).SetScale(ts.SXZ()),
             });
@@ -303,49 +261,81 @@ export function GenerateStaticMeshs() {
 
     //#region Stairs
 
-    const target = new Vector3(ts.SXZ().x / 2, ts.y / 2, ts.SXZ().z / 10);
+    const target = new Vector3(ts.SXZ().x, ts.y / 2, ts.SXZ().z / 10);
 
-    const fs = MeshCreator.CreateStandardMesh( {
+    const fs = MeshCreator.CreateStandardMesh({
         texture: textures.paths.fifties_f02,
         transform: Transform.default().SetPosition(VectorUtil.Add(rampHold.transform.position, new Vector3(0, ts.y, 0))).SetScale(target),
     });
 
 
     for (let i = 0; i < 5; ++i) {
-        MeshCreator.CreateStandardMesh( {
+        MeshCreator.CreateStandardMesh({
             texture: textures.paths.fifties_f02,
             transform: Transform.default().SetPosition(VectorUtil.Add(rampHold.transform.position, new Vector3(0, ts.y + (i * fs.transform.scale.y), - (i * fs.transform.scale.z)))).SetScale(target),
         });
     }
 
 
-
-    for (let i = 0; i < 3; ++i) {
-        MeshCreator.CreateStandardMesh( {
-            texture: textures.paths.c1a0_labflr,
-            transform: Transform.default().SetPosition(VectorUtil.Add(tileGrid[0][0].transform.position, new Vector3(i * ts.SXZ().x, 100, tileGrid[0][0].transform.scale.z))).SetScalef(ts.SXZ().x, 200, ts.SXZ().z)
-        })
-    }
-
-    for (let i = 0; i < 3; ++i) {
-        MeshCreator.CreateStandardMesh( {
-            texture: textures.paths.c1a0_labflr,
-            transform: Transform.default().SetPosition(VectorUtil.Add(tileGrid[2][2].transform.position, new Vector3(tileGrid[2][2].transform.scale.x, 100, i * ts.SXZ().z))).SetScalef(ts.SXZ().x, 200, ts.SXZ().z)
-        })
-    }
-
+    //#endregion
+    //#region Grid Walls
     {
+
+        for (let i = 0; i < 3; ++i) {
+            MeshCreator.CreateStandardMesh({
+                texture: textures.paths.c1a0_labflr,
+                transform: Transform.default().SetPosition(VectorUtil.Add(tileGrid[0][0].transform.position, new Vector3(i * ts.SXZ().x, 100, tileGrid[0][0].transform.scale.z))).SetScalef(ts.SXZ().x, 200, ts.SXZ().z)
+            })
+        }
+
+        for (let i = 0; i < 3; ++i) {
+            MeshCreator.CreateStandardMesh({
+                texture: textures.paths.c1a0_labflr,
+                transform: Transform.default().SetPosition(VectorUtil.Add(tileGrid[2][2].transform.position, new Vector3(tileGrid[2][2].transform.scale.x, 100, i * ts.SXZ().z))).SetScalef(ts.SXZ().x, 200, ts.SXZ().z)
+            })
+        }
+
         const tt = tileGrid[0][2];
-        MeshCreator.CreateStandardMesh( {
-            texture: textures.paths.tung,
+
+        MeshCreator.CreateStandardMesh({
+            texture: textures.paths.c1a0_labflr,
             transform: Transform.default().SetPosition(VectorUtil.Subtract(tt.transform.position, new Vector3(ts.SXZ().x, -100, 0))).SetScalef(ts.SXZ().x, 200, ts.SXZ().z)
         })
-    }
 
+        MeshCreator.CreateStandardMesh({
+            texture: textures.paths.c1a0_labflr,
+            transform: Transform.default().SetPosition(VectorUtil.Subtract(tt.transform.position, new Vector3(ts.SXZ().x, -205, -ts.SXZ().z))).SetScalef(ts.SXZ().x, 200, ts.SXZ().z)
+        })
+
+        MeshCreator.CreateStandardMesh({
+            texture: textures.paths.c1a0_labflr,
+            transform: Transform.default().SetPosition(VectorUtil.Subtract(tt.transform.position, new Vector3(ts.SXZ().x, -205, -ts.SXZ().z * 2))).SetScalef(ts.SXZ().x, 200, ts.SXZ().z)
+        })
+
+
+        MeshCreator.CreateStandardMesh({
+            texture: textures.paths.c1a0_labflr,
+            transform: Transform.default().SetPosition(VectorUtil.Add(tt.transform.position, new Vector3(0, 100, -ts.SXZ().z))).SetScalef(ts.SXZ().x, 200, ts.SXZ().z)
+        })
+
+        MeshCreator.CreateStandardMesh({
+            texture: textures.paths.c1a0_labflr,
+            transform: Transform.default().SetPosition(VectorUtil.Add(tt.transform.position, new Vector3(tt.transform.scale.x * 2, 100, -ts.SXZ().z))).SetScalef(ts.SXZ().x, 200, ts.SXZ().z)
+        })
+
+        MeshCreator.CreateStandardMesh({
+            texture: textures.paths.c1a0_labflr,
+            transform: Transform.default().SetPosition(VectorUtil.Add(tt.transform.position, new Vector3(tt.transform.scale.x, -75, -ts.SXZ().z))).SetScalef(ts.SXZ().x, 200, ts.SXZ().z)
+        })
+
+        MeshCreator.CreateStandardMesh({
+            texture: textures.paths.c1a0_labflr,
+            transform: Transform.default().SetPosition(VectorUtil.Add(tileGrid[1][1].transform.position, new Vector3(0, 200, 0))).SetScalef(1000, 10, 1000)
+        })
+    }
     //#endregion
 
-
-    MeshCreator.CreateStandardMesh( {
+    MeshCreator.CreateStandardMesh({
         texture: textures.paths.fifties_f02,
         transform: Transform.default().SetPosition(VectorUtil.Add(rampHold.transform.position, new Vector3(
             0,
@@ -355,7 +345,52 @@ export function GenerateStaticMeshs() {
     })
 
 
+    //#region  Pillars
 
+    //* Inner
+
+    console.log(f);
+
+    const pillarHeight = 500;
+
+    // http://127.0.0.1:3000/assets/tung.png
+
+    MeshCreator.CreateStandardMesh({
+        texture: textures.paths.babfl,
+        transform: Transform.default().SetPosition(VectorUtil.Add(f.floor.transform.position.ZY(), new Vector3(ts.x / 2, 0, ts.z / 2))).SetScalef(10, pillarHeight, 10),
+    });
+
+
+    MeshCreator.CreateStandardMesh({
+        texture: textures.paths.babfl,
+        transform: Transform.default().SetPosition(VectorUtil.Add(f.floor.transform.position.ZY(), new Vector3(ts.x / 2, 0, -ts.z / 2))).SetScalef(10, pillarHeight, 10),
+    });
+
+    //* Outer
+
+    MeshCreator.CreateStandardMesh({
+        texture: textures.paths.babfl,
+        transform: Transform.default().SetPosition(VectorUtil.Add(f.floor.transform.position.ZY(), new Vector3(ts.x / 2 + 20, 0, ts.z / 2))).SetScalef(10, pillarHeight, 10),
+    });
+
+    MeshCreator.CreateStandardMesh({
+        texture: textures.paths.babfl,
+        transform: Transform.default().SetPosition(VectorUtil.Add(f.floor.transform.position.ZY(), new Vector3(ts.x / 2 + 20, 0, -ts.z / 2))).SetScalef(10, pillarHeight, 10),
+    });
+
+    //* Others
+
+    MeshCreator.CreateStandardMesh({
+        texture: textures.paths.babfl,
+        transform: Transform.default().SetPosition(VectorUtil.Add(tileGrid[1][2].transform.position.ZY(), new Vector3(ts.SXZ().x / 2, 0, -ts.SXZ().z / 2))).SetScalef(10, pillarHeight, 10),
+    });
+
+    MeshCreator.CreateStandardMesh({
+        texture: textures.paths.babfl,
+        transform: Transform.default().SetPosition(VectorUtil.Add(tileGrid[1][2].transform.position.ZY(), new Vector3(-ts.SXZ().x / 2, 0, -ts.SXZ().z / 2))).SetScalef(10, pillarHeight, 10),
+    });
+
+    //#endregion
 
 
 

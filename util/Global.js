@@ -1,3 +1,4 @@
 export const Global = {
-  gl: undefined
+  gl: undefined,
+  cavas: undefined,
 }

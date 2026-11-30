@@ -6,20 +6,54 @@ import { GetShape } from "./shapes/Shapes.js";
 import { Vector3 } from "../vectors/Vector3.js";
 import { objects } from "../game_objects/Objects.js";
 import { Global } from "../util/Global.js";
+import { VectorUtil } from "../util/VectorUtil.js";
 
 export const MeshCreator = {
 
+  Pow(x){
+    return 2**x;
+  },
+
   UpdateTexCoordData(mesh, data){
-    const nt = data
-    const sc = mesh.transform.scale;
+    const nt = data.texCoord;
+    const sc = VectorUtil.Dividef(mesh.transform.scale, 50/this.Pow(2));
 
-    // nt[21]=nt[21]*sc.z;
+    // Note: trial and error
 
-    // for(const t of data.texCoord){
-    //   nt.push(t/sc.z);
-    // }
-    
-    
+    // Front
+    nt[2]*=sc.x;
+    nt[4]*=sc.x;
+    nt[5]*=sc.y;
+    nt[7]*=sc.y;
+    // Back
+    nt[2+8]*=sc.y;
+    nt[4+8]*=sc.y;
+    nt[5+8]*=sc.x;
+    nt[7+8]*=sc.x;
+
+    // Top
+    nt[2+16]*=sc.z;
+    nt[4+16]*=sc.z;
+    nt[5+16]*=sc.x;
+    nt[7+16]*=sc.x;
+
+    // Bottom
+    nt[2+24]*=sc.z;
+    nt[4+24]*=sc.z;
+    nt[5+24]*=sc.x;
+    nt[7+24]*=sc.x;
+
+    // Right
+    nt[2+32]*=sc.y;
+    nt[4+32]*=sc.y;
+    nt[5+32]*=sc.z;
+    nt[7+32]*=sc.z;
+
+    //Left
+    nt[2+40]*=sc.z;
+    nt[4+40]*=sc.z;
+    nt[5+40]*=sc.y;
+    nt[7+40]*=sc.y;
     
     return nt;
   },
@@ -50,7 +84,7 @@ export const MeshCreator = {
     const bufferData = GetShape(meshData.shape);
 
 
-    // bufferData.texCoord=this.UpdateTexCoordData(meshData, bufferData);
+    bufferData.texCoord=this.UpdateTexCoordData(meshData, bufferData);
 
     
     const bufferInstance = this.CreateBuffer(bufferData);

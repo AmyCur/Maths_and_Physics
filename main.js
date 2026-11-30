@@ -16,7 +16,6 @@ function Main() {
     const rendering = InitRendering();
     const gl = rendering.gl;
     
-    console.log(Global.gl);
 
     const programInfo = rendering.programInfo;
     
