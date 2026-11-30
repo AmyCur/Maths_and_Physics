@@ -166,7 +166,7 @@ export class TransObject {
         const obj = Raycast.ShootRay({
             startPos: this.transform.position,
             direction: Vector3.down(),
-            maxRange: this.transform.scale.y / 2,
+            maxRange: this.transform.scale.y,
             trans: this
         });
 

@@ -4,6 +4,7 @@ import { Raycast } from "../input/Raycast.js";
 import { Buffer } from "../rendering/Buffer.js";
 import { MeshCreator } from "../rendering/MeshCreator.js";
 import { textures } from "../rendering/Textures.js";
+import { Global } from "../util/Global.js";
 import { MathUtil, MUtil } from "../util/MathUtil.js";
 import { Time } from "../util/Time.js";
 import { VectorUtil } from "../util/VectorUtil.js";
@@ -20,6 +21,7 @@ import { TransObject } from "./TransObject.js";
 class Player extends TransObject {
     idle = false;
     state = "walking"
+    t=0;
 
 
     // The player is special because theyre not actually a rendered thing, hence the no scale or rotation
@@ -100,7 +102,7 @@ class Player extends TransObject {
                 }
 
                 else if (hitObj !== null) {
-                   
+                    objects.RemoveItemFromArray(hitObj, objects.mesh.static);
                     console.log(hitObj);
                 }
 
@@ -313,6 +315,7 @@ class Player extends TransObject {
     }
 
 
+    
     Update() {
         if(input.GetKeyThisFrame("KeyG")) console.log(this.transform.position);
 
@@ -362,7 +365,7 @@ class Player extends TransObject {
 export const player = new Player(
     {
         transform: {
-            position: new Vector3(244, 70, -650),
+            position: new Vector3(0, 70, -0),
             rotation: new Vector3(0, 0, 0),
             scale: new Vector3(5, 20, 5)
         },

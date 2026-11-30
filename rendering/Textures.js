@@ -27,6 +27,7 @@ export const textures = {
         generic015n: "/assets/generic015n.png",
         babfl: "/assets/0babfl.png",
         babfl1: "/assets/1babfl.png",
+        metalwall085a: "/assets/metalwall085a.png",
     },
 
     loadTexture(url, tileType) {

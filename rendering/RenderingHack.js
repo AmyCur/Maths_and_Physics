@@ -14,7 +14,7 @@ import { Global } from "../util/Global.js";
 
 //#region  Generation Util
 function CreateGenericFloor(position = Vector3.zero(), scale = new Vector3(200, 10, 200)) {
-    const texture = textures.paths.c1a0_labflr;
+    const texture = textures.paths.generic015;
 
     return MeshCreator.CreateStandardMesh({
         texture: texture,
@@ -27,7 +27,7 @@ function CreateTunnelSegment(position = Vector3.zero(), scale = new Vector3(200,
 
     const wallSize = new Vector3(20, 100, scale.z);
 
-    const wTexture = textures.paths.babfl1;
+    const wTexture = textures.paths.metalwall085a;
 
     const rw = MeshCreator.CreateStandardMesh({
 
@@ -39,6 +39,8 @@ function CreateTunnelSegment(position = Vector3.zero(), scale = new Vector3(200,
                 (wallSize.y / 2) + (scale.y / 2),
                 0
             ))).SetScale(wallSize),
+
+        targetSize: 0.75,
 
 
     });
@@ -55,7 +57,7 @@ function CreateTunnelSegment(position = Vector3.zero(), scale = new Vector3(200,
                 0
             ))).SetScale(wallSize),
 
-
+        targetSize: 0.75,
     });
 
     const ceiling = MeshCreator.CreateStandardMesh({
@@ -144,7 +146,6 @@ export function GenerateStaticMeshs() {
     });
 
     const door = floors[floors.length - 1].right_wall;
-    door.transform.position = new Vector3(0, 10000, 0);
     door.properties.name = "Door";
 
     objects.RemoveItemFromArray(door, objects.mesh.static);
@@ -208,7 +209,7 @@ export function GenerateStaticMeshs() {
 
     const div = MeshCreator.CreateStandardMesh({
 
-        texture: textures.paths.tung,
+        texture: textures.paths.generic015,
 
         transform: Transform.default().SetPosition(VectorUtil.Add(f.floor.transform.position, new Vector3(f.floor.transform.scale.x / 2 + 10, 0, 0))).SetScale(new Vector3(20, ts.y, ts.x)),
 

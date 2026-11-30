@@ -1,5 +1,6 @@
 import { objects } from "../game_objects/Objects.js";
 import { VectorUtil } from "../util/VectorUtil.js";
+import { Vector3 } from "../vectors/Vector3.js";
 
 export const Raycast = {
     allObjects: [],
@@ -31,14 +32,14 @@ export const Raycast = {
     // Colliders do NOT rotate
     GetHitObject(rayVec) {
 
-        const allObjs = objects.GetAllRaycastableObjects();
+        const allObjs = objects.GetAllColliderObjects();
 
         for (let i = 0; i < allObjs.length; i++) {
 
-            const col = allObjs[i];
+            const mesh = allObjs[i];
 
-            const cp = col.transform.position;
-            const cs = col.transform.scale;
+            const cp = mesh.transform.position;
+            const cs = new Vector3(mesh.transform.scale.x/2, mesh.transform.scale.y/2, mesh.transform.scale.z/2);
 
             const minPos = VectorUtil.Subtract(cp, cs);
             const maxPos = VectorUtil.Add(cp, cs);
@@ -46,7 +47,7 @@ export const Raycast = {
 
             if (VectorUtil.WithinRange(rayVec, minPos, maxPos)) {
                 return {
-                    obj: col,
+                    obj: mesh,
                     position: rayVec
                 };
             }

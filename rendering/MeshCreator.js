@@ -16,7 +16,10 @@ export const MeshCreator = {
 
   UpdateTexCoordData(mesh, data){
     const nt = data.texCoord;
-    const sc = VectorUtil.Dividef(mesh.transform.scale, 50/this.Pow(2));
+
+    if(mesh.properties.targetSize===undefined) mesh.properties.targetSize=3;
+
+    const sc = VectorUtil.Dividef(mesh.transform.scale, 100/this.Pow(mesh.properties.targetSize));
 
     // Note: trial and error
 
@@ -66,7 +69,8 @@ export const MeshCreator = {
       properties: {
         raycastable: true,
         name: "StandardObject",
-        texture: meshData.texture
+        texture: meshData.texture,
+        targetSize: meshData.targetSize,
       },
       components: {
         collider: BoxCollider.default(),

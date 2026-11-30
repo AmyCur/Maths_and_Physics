@@ -39,6 +39,7 @@ function Main() {
 
 
     function GlobalUpdate(now) {
+        Global.tick=tick;
         //#region Timing
         
         CalculateDeltaTime(now);

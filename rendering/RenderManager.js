@@ -70,11 +70,7 @@ export function InitRendering() {
             health: gl.getUniformLocation(shaderProgram, "uHealth"),
             uDepth: gl.getUniformLocation(shaderProgram, "uDepth"),
         },
-    };
-
-
-
-    
+    };    
 
     //* Create the buffers
 
