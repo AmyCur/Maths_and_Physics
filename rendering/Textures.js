@@ -1,11 +1,5 @@
-//
-// Initialize a texture and load an image.
-// When the image finished loading copy it into the texture.
-
+import { Global } from "../util/Global.js";
 import { Random } from "../util/Random.js";
-
-//
-
 
 function isPowerOf2(value) {
     return (value & (value - 1)) === 0;
@@ -31,13 +25,15 @@ export const textures = {
         c1a0_labflr: "/assets/c1a0_labflr.png",
         lab1_floor4: "/assets/lab1_floor4.png",
         generic015n: "/assets/generic015n.png",
-        babfl: "/assets/0babfl.png", 
+        babfl: "/assets/0babfl.png",
         babfl1: "/assets/1babfl.png",
     },
 
-    loadTexture(gl, url, tileType) {
+    loadTexture(url, tileType) {
 
-    if(tileType===undefined) tileType=gl.CLAMP_TO_EDGE;
+        const gl = Global.gl;
+
+        if (tileType === undefined) tileType = gl.CLAMP_TO_EDGE;
 
         const texture = gl.createTexture();
 
@@ -52,24 +48,24 @@ export const textures = {
             1,
             0,
             gl.RGBA,
-            gl.UNSIGNED_BYTE, new Uint8Array([255,255,255,255])
+            gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255])
         );
 
         const image = new Image();
-        image.src=url;
+        image.src = url;
 
         image.onload = () => {
             gl.bindTexture(gl.TEXTURE_2D, texture);
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
 
 
-            if(isPowerOf2(image.width) && isPowerOf2(image.height)){
+            if (isPowerOf2(image.width) && isPowerOf2(image.height)) {
                 gl.generateMipmap(gl.TEXTURE_2D);
                 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
                 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
             }
-            else{
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);     
+            else {
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
                 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
                 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, tileType);
                 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, tileType);
@@ -80,8 +76,8 @@ export const textures = {
         return texture;
     },
 
-    IsPowerOf2(x){
-        return (x & (x-1)) === 0;
+    IsPowerOf2(x) {
+        return (x & (x - 1)) === 0;
     },
 
     GetRandomTexture() {

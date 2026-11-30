@@ -40,7 +40,7 @@ export class Mesh extends TransObject {
         return mm;
     }
 
-    constructor(mesh, gl) {
+    constructor(mesh) {
 
         super({
             transform: mesh.transform,
@@ -68,11 +68,11 @@ export class Mesh extends TransObject {
 
 
         if (mesh.properties.texture !== undefined) {
-            this.texture = textures.loadTexture(gl, mesh.properties.texture);
+            this.texture = textures.loadTexture(mesh.properties.texture);
         }
 
         else {
-            this.texture = textures.loadTexture(gl, textures.paths.null);
+            this.texture = textures.loadTexture(textures.paths.null);
         }
 
     }

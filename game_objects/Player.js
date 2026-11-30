@@ -100,25 +100,7 @@ class Player extends TransObject {
                 }
 
                 else if (hitObj !== null) {
-                    // {
-                    //     MeshCreator.CreateMesh(player.gl, {
-                    //         shape: "cube",
-                    //         properties: {
-                    //             raycastable: true,
-                    //             name: "Floor",
-                    //             texture: textures.paths.tung
-                    //         },
-                    //         components: {
-                    //             collider: null,
-                    //         },
-                    //         transform: Transform.default().SetPosition(hitObj.transform.position).SetScalef(20, 1000, 10),
-                    //         velocity: {
-                    //             current: Vector3.zero(),
-                    //         },
-                    //         targetArray: (v) => objects.mesh.static.push(v)
-
-                    //     });
-                    // }
+                   
                     console.log(hitObj);
                 }
 
@@ -380,7 +362,7 @@ class Player extends TransObject {
 export const player = new Player(
     {
         transform: {
-            position: new Vector3(244, 70, -750),
+            position: new Vector3(244, 70, -650),
             rotation: new Vector3(0, 0, 0),
             scale: new Vector3(5, 20, 5)
         },

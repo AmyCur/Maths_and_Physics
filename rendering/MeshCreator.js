@@ -1,8 +1,11 @@
 import { Mesh } from "../game_objects/Mesh.js";
-import { ColliderUtils } from "../game_objects/Colliders.js";
+import { BoxCollider, ColliderUtils } from "../game_objects/Colliders.js";
 import { Transform } from "../game_objects/Transform.js";
 import { Buffer } from "./Buffer.js";
 import { GetShape } from "./shapes/Shapes.js";
+import { Vector3 } from "../vectors/Vector3.js";
+import { objects } from "../game_objects/Objects.js";
+import { Global } from "../util/Global.js";
 
 export const MeshCreator = {
 
@@ -21,7 +24,28 @@ export const MeshCreator = {
     return nt;
   },
 
-  CreateMesh(gl, meshData) {
+  CreateStandardMesh(meshData){
+    // Takes in a texture, and a transform
+
+    return MeshCreator.CreateMesh({
+      shape: "cube",
+      properties: {
+        raycastable: true,
+        name: "StandardObject",
+        texture: meshData.texture
+      },
+      components: {
+        collider: BoxCollider.default(),
+      },
+      transform: meshData.transform,
+      velocity: {
+        current: Vector3.zero(), 
+      },
+      targetArray: (v) => objects.mesh.static.push(v)
+    })
+  },
+
+  CreateMesh(meshData) {
 
     const bufferData = GetShape(meshData.shape);
 
@@ -29,7 +53,7 @@ export const MeshCreator = {
     // bufferData.texCoord=this.UpdateTexCoordData(meshData, bufferData);
 
     
-    const bufferInstance = this.CreateBuffer(gl, bufferData);
+    const bufferInstance = this.CreateBuffer(bufferData);
 
     if(meshData.properties===undefined) meshData.properties=Mesh.defaultProperties();
     if(meshData.components===undefined) meshData.components={};
@@ -49,7 +73,7 @@ export const MeshCreator = {
     );
 
   
-    const mesh = new Mesh(m, gl);
+    const mesh = new Mesh(m);
 
 
 
@@ -59,10 +83,10 @@ export const MeshCreator = {
     return mesh;
   },
 
-  CreateBuffer(gl, data) {
-    const positionBuffer = this.CreatePositionBuffer(gl, data.position);
-    const textureBuffer = this.CreateTextureBuffer(gl, data.texCoord);
-    const indexBuffer = this.CreateIndexBuffer(gl, data.index);
+  CreateBuffer(data) {
+    const positionBuffer = this.CreatePositionBuffer(data.position);
+    const textureBuffer = this.CreateTextureBuffer(data.texCoord);
+    const indexBuffer = this.CreateIndexBuffer(data.index);
 
     return {
       positionBuffer: positionBuffer,
@@ -71,43 +95,43 @@ export const MeshCreator = {
     };
   },
 
-  CreatePositionBuffer(gl, positions) {
+  CreatePositionBuffer(positions) {
     // Create a buffer for the square's positions.
-    const positionBuffer = gl.createBuffer();
+    const positionBuffer = Global.gl.createBuffer();
 
     // Select the positionBuffer as the one to apply buffer
     // operations to from here out.
-    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    Global.gl.bindBuffer(Global.gl.ARRAY_BUFFER, positionBuffer);
 
 
 
     // Now pass the list of positions into WebGL to build the
     // shape. We do this by creating a Float32Array from the
     // JavaScript array, then use it to fill the current buffer.
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+    Global.gl.bufferData(Global.gl.ARRAY_BUFFER, new Float32Array(positions), Global.gl.STATIC_DRAW);
 
     return positionBuffer;
   },
 
-  //TODO Fix the tex coords not working
-  CreateTextureBuffer(gl, texCoords) {
-    const textureCoordBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, textureCoordBuffer);
+
+  CreateTextureBuffer(texCoords) {
+    const textureCoordBuffer = Global.gl.createBuffer();
+    Global.gl.bindBuffer(Global.gl.ARRAY_BUFFER, textureCoordBuffer);
 
 
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
+    Global.gl.bufferData(
+      Global.gl.ARRAY_BUFFER,
       new Float32Array(texCoords),
-      gl.STATIC_DRAW,
+      Global.gl.STATIC_DRAW,
     );
 
     return textureCoordBuffer;
   },
 
 
-  CreateIndexBuffer(gl, indices) {
-    const indexBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+  CreateIndexBuffer(indices) {
+    const indexBuffer = Global.gl.createBuffer();
+    Global.gl.bindBuffer(Global.gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
 
     // This array defines each face as two triangles, using the
     // indices into the vertex array to specify each triangle's
@@ -116,10 +140,10 @@ export const MeshCreator = {
 
     // Now send the element array to GL
 
-    gl.bufferData(
-      gl.ELEMENT_ARRAY_BUFFER,
+    Global.gl.bufferData(
+      Global.gl.ELEMENT_ARRAY_BUFFER,
       new Uint16Array(indices),
-      gl.STATIC_DRAW
+      Global.gl.STATIC_DRAW
     );
 
     return indexBuffer;

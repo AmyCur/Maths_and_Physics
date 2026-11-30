@@ -59,7 +59,7 @@ class Camera extends TransObject {
         return VectorUtil.Add(player.truePos, camera.transform.position)
     }
 
-    AddListeners(canvas) {
+    AddListeners() {
         document.addEventListener("mousemove", (e) => {
             if (!input.GetKey("ControlLeft")) {
                 this.Rotate(-e.movementX / 300, -e.movementY / 300);
@@ -76,6 +76,6 @@ export const camera = new Camera({
     },
     fov: 45,
     canvas: document.getElementById("gl-canvas"),
-    zNear: 0.001,
+    zNear: 0.01,
     zFar: 10_000
 });

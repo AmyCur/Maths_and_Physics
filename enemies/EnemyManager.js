@@ -82,9 +82,9 @@ export class EnemyManager {
         }
     }
 
-    static Update(gl, tick, enemySpawnInterval){
+    static Update(tick, enemySpawnInterval){
         if(Math.floor(tick)%enemySpawnInterval===0 && Math.floor(tick)!==this.lastEnemySpawnTick){
-            EnemyManager.SpawnEnemy(gl);
+            EnemyManager.SpawnEnemy();
 
             this.lastEnemySpawnTick=Math.floor(tick);
     }
@@ -112,11 +112,11 @@ export class EnemyManager {
         // if (spawnHoard) type = this.types[1];
         // const iterations = spawnHoard ? 5 : 1;
 
-        const mesh = EnemyManager.CreateEnemyMesh(player.gl, new Enemy());
+        const mesh = EnemyManager.CreateEnemyMesh(new Enemy());
         objects.mesh.enemies.push(mesh);
     }
 
-    static CreateEnemyMesh(gl, enemy){
+    static CreateEnemyMesh(enemy){
         
         let sp = this.GetRandomVectorAroundThePlayer();
         
@@ -129,7 +129,7 @@ export class EnemyManager {
         sp.y=15;
 
 
-        const mesh = MeshCreator.CreateMesh(gl, {
+        const mesh = MeshCreator.CreateMesh({
             shape: "cube",
             properties: {
                 name: "Enemy",

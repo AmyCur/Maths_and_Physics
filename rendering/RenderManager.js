@@ -4,8 +4,7 @@ import { player } from "../game_objects/Player.js";
 import { camera } from "../game_objects/camera.js";
 import { Mat4 } from "../vectors/Mat4.js";
 import { objects } from "../game_objects/Objects.js";
-import { CreateWalls, GenerateStaticMeshs } from "./RenderingHack.js";
-import { InitTextures } from "./RenderStart.js";
+import { GenerateStaticMeshs } from "./RenderingHack.js";
 import { Transform } from "../game_objects/Transform.js";
 import { MathUtil, MUtil } from "../util/MathUtil.js";
 import { VectorUtil } from "../util/VectorUtil.js";
@@ -14,19 +13,20 @@ import { EController, EnemyManager } from "../enemies/EnemyManager.js";
 import { MeshCreator } from "./MeshCreator.js";
 import { BoxCollider } from "../game_objects/Colliders.js";
 import { textures } from "./Textures.js";
+import { Global } from "../util/Global.js";
 
 //#region Initialisation
 
 
-function ReadyScene(gl) {
-    gl.clearColor(0.0, 0.0, 0.0, 1.0); // Clear to black, fully opaque
-    gl.clearDepth(1.0); // Clear everything
-    gl.enable(gl.DEPTH_TEST); // Enable depth testing
-    gl.depthFunc(gl.LEQUAL); // Near things obscure far things
+function ReadyScene() {
+    Global.gl.clearColor(0.0, 0.0, 0.0, 1.0); // Clear to black, fully opaque
+    Global.gl.clearDepth(1.0); // Clear everything
+    Global.gl.enable(Global.gl.DEPTH_TEST); // Enable depth testing
+    Global.gl.depthFunc(Global.gl.LEQUAL); // Near things obscure far things
 
     // Clear the canvas before we start drawing on it.
 
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    Global.gl.clear(Global.gl.COLOR_BUFFER_BIT | Global.gl.DEPTH_BUFFER_BIT);
 }
 
 
@@ -44,7 +44,8 @@ export function InitRendering() {
         return;
     }
 
-    player.gl = gl;
+    Global.gl = gl;
+    Global.canvas = canvas;
 
     // Set clear color to black, fully opaque
     gl.clearColor(0.0, 0.0, 0.0, 1.0);
@@ -53,7 +54,7 @@ export function InitRendering() {
 
     // Initialize a shader program; this is where all the lighting
     // for the vertices and so forth is established.
-    const shaderProgram = initShaderProgram(gl);
+    const shaderProgram = initShaderProgram();
 
     const programInfo = {
         program: shaderProgram,
@@ -73,13 +74,11 @@ export function InitRendering() {
 
 
 
-    InitTextures(gl, programInfo);
+    
 
     //* Create the buffers
 
-    const fb = GenerateStaticMeshs(gl);
-
-    CreateWalls(fb, gl);
+    const fb = GenerateStaticMeshs();
 
     return {
         gl: gl,
@@ -127,7 +126,7 @@ function ResetBuffers() {
     objects.mesh.colliders = [];
 }
 
-export function Render(gl, programInfo) {
+export function Render(programInfo) {
 
 
     ResetBuffers();
@@ -135,44 +134,23 @@ export function Render(gl, programInfo) {
     // console.log(objects.GetAllObjects());
 
     // Clear everything
-    ReadyScene(gl);
+    ReadyScene();
 
     // Get matricies
-    const [projectionMatrix, modelViewMatrix] = CreateMatricies(gl);
+    const [projectionMatrix, modelViewMatrix] = CreateMatricies();
 
     const allObjs = objects.mesh.GetAll();
 
     for (let obj of allObjs) {
-        RenderBuffer(gl, obj, programInfo);
+        RenderBuffer(obj, programInfo);
     }
-
-    // {
-    //     const m = MeshCreator.CreateMesh(gl, {
-    //         shape: "cube",
-    //         properties: {
-    //             raycastable: true,
-    //             name: "Floor",
-    //             texture: textures.paths.tung
-    //         },
-    //         components: {
-    //             collider: null,
-    //         },
-    //         transform: Transform.default().SetPosition(new Vector3(player.transform.position.x, player.transform.position.y + camera.transform.position.y, player.transform.position.z)).SetScalef(3, 3, 3),
-    //         velocity: {
-    //             current: Vector3.zero(),
-    //         },
-
-    //     });
-
-    //     RenderBuffer(gl, m, programInfo);
-    // }
 
 
     // Assign the projection matrix and model view matrix
     //? Note that the mode matrix (not the mode view matrix) is set on a per buffer basis
     //? hence it is set in the RenderBuffer() function
 
-    gl.uniformMatrix4fv(
+    Global.gl.uniformMatrix4fv(
         programInfo.uniformLocations.projectionMatrix,
         false,
         projectionMatrix.m,
@@ -192,99 +170,95 @@ export function Render(gl, programInfo) {
 
 
     // Set Player health in shader
-    gl.uniform1f(
+    Global.gl.uniform1f(
         programInfo.uniformLocations.health,
         targetHealth
     );
 
 
 
-    gl.uniformMatrix4fv(
+    Global.gl.uniformMatrix4fv(
         programInfo.uniformLocations.modelViewMatrix,
         false,
         modelViewMatrix.m,
     );
 }
 
-function RenderBuffer(gl, mesh, programInfo, vertexCount = 36) {
+function RenderBuffer(mesh, programInfo, vertexCount = 36) {
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    Global.gl.bindBuffer(Global.gl.ARRAY_BUFFER, null);
 
     const modelMatrix = mesh.InitModelMatrix();
     const modelDist = VectorUtil.GetLength(VectorUtil.Subtract(mesh.transform.position, player.transform.position));
 
-    gl.useProgram(programInfo.program);
+    Global.gl.useProgram(programInfo.program);
 
-    gl.uniform1f(
+    Global.gl.uniform1f(
         programInfo.uniformLocations.uDepth,
         MUtil.clamp(modelDist / 400, 0, 0.9)
     )
 
     //* Set the modelMatrix (NOT MODEL VIEW MATRIX)
 
-    gl.uniformMatrix4fv(
+    Global.gl.uniformMatrix4fv(
         programInfo.uniformLocations.modelMatrix,
         false,
         modelMatrix.m
     )
 
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.buffers.index);
+    Global.gl.bindBuffer(Global.gl.ELEMENT_ARRAY_BUFFER, mesh.buffers.index);
 
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, mesh.texture);
-    gl.uniform1i(programInfo.uniformLocations.uTexture, 0);
+    Global.gl.activeTexture(Global.gl.TEXTURE0);
+    Global.gl.bindTexture(Global.gl.TEXTURE_2D, mesh.texture);
+    Global.gl.uniform1i(programInfo.uniformLocations.uTexture, 0);
 
-    setPositionAttribute(gl, mesh.buffers, programInfo);
-    setTextureAttribute(gl, mesh.buffers, programInfo);
+    SetPositionInBuffer(mesh.buffers, programInfo);
+    SetTexCoordInBuffer(mesh.buffers, programInfo);
 
     //! RENDERING
 
     {
-        gl.drawElements(gl.TRIANGLES, vertexCount, gl.UNSIGNED_SHORT, 0);
+        Global.gl.drawElements(Global.gl.TRIANGLES, vertexCount, Global.gl.UNSIGNED_SHORT, 0);
     }
 }
 
 // Tell WebGL how to pull out the positions from the position
 // buffer into the vertexPosition attribute.
-function setPositionAttribute(gl, buffers, programInfo) {
-    const numComponents = 3;
-    const type = gl.FLOAT; // the data in the buffer is 32bit floats
-    const normalize = false; // don't normalize
-    const stride = 0; // how many bytes to get from one set of values to the next
-    // 0 = use type and numComponents above
-    const offset = 0; // how many bytes inside the buffer to start from
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.position);
-    gl.vertexAttribPointer(
+function SetPositionInBuffer(buffers, programInfo) {
+    
+    const size = 3;
+    const type = Global.gl.FLOAT; 
+    Global.gl.bindBuffer(Global.gl.ARRAY_BUFFER, buffers.position);
+    Global.gl.vertexAttribPointer(
         programInfo.attribLocations.vertexPosition,
-        numComponents,
+        size,
         type,
-        normalize,
-        stride,
-        offset,
+        false,
+        0,
+        0,
     );
-    gl.enableVertexAttribArray(programInfo.attribLocations.vertexPosition);
+    Global.gl.enableVertexAttribArray(programInfo.attribLocations.vertexPosition);
 }
 
 
-function setTextureAttribute(gl, buffers, programInfo) {
-    const num = 2; // every coordinate composed of 2 values
-    const type = gl.FLOAT; // the data in the buffer is 32-bit float
-    const normalize = false; // don't normalize
-    const stride = 0; // how many bytes to get from one set to the next
-    const offset = 0; // how many bytes inside the buffer to start from
+function SetTexCoordInBuffer(buffers, programInfo) {
+    const size = 2; 
+    const type = Global.gl.FLOAT;
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.texCoord);
 
-    gl.vertexAttribPointer(
+
+    Global.gl.bindBuffer(Global.gl.ARRAY_BUFFER, buffers.texCoord);
+
+    Global.gl.vertexAttribPointer(
         programInfo.attribLocations.textureCoord,
-        num,
+        size,
         type,
-        normalize,
-        stride,
-        offset,
+        false,
+        0,
+        0,
     );
 
-    gl.enableVertexAttribArray(programInfo.attribLocations.textureCoord);
+    Global.gl.enableVertexAttribArray(programInfo.attribLocations.textureCoord);
 }
 //#endregion
 

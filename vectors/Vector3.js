@@ -11,6 +11,9 @@ export class Vector3 {
     
 
     constructor(x, y, z) {
+        if(x===undefined) console.error("X is undefined in a Vector3");
+        if(y===undefined) console.error("Y is undefined in a Vector3");
+        if(z===undefined) console.error("Z is undefined in a Vector3");
         this.x = x;
         this.y = y;
         this.z = z;

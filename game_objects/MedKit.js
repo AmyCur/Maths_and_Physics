@@ -2,6 +2,7 @@ import { EnemyManager } from "../enemies/EnemyManager.js";
 import { Buffer } from "../rendering/Buffer.js";
 import { MeshCreator } from "../rendering/MeshCreator.js";
 import { textures } from "../rendering/Textures.js";
+import { Global } from "../util/Global.js";
 import { Vector3 } from "../vectors/Vector3.js";
 import { BoxCollider } from "./Colliders.js";
 import { objects } from "./Objects.js";
@@ -12,10 +13,10 @@ export class MedKit{
         this.heal=heal;
     }
 
-    static CreateNewMedKit(gl){
+    static CreateNewMedKit(){
         const tv = EnemyManager.GetRandomVectorAroundThePlayer();
 
-        MeshCreator.CreateMesh(gl, {
+        MeshCreator.CreateMesh({
             shape: "cube",
             properties: {
                 name: "MedKit",

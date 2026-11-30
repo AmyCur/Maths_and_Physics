@@ -16,12 +16,11 @@ function Main() {
     const rendering = InitRendering();
     const gl = rendering.gl;
     
-    player.gl=gl;
-    Global.gl=gl;
+    console.log(Global.gl);
 
     const programInfo = rendering.programInfo;
     
-    MedKit.CreateNewMedKit(gl);
+    MedKit.CreateNewMedKit();
 
     const enemySpawnInterval = 5;
     
@@ -29,8 +28,8 @@ function Main() {
     let tick=0;
     
     input.AddListeners();
-    camera.AddListeners(gl.canvas);
-    camera.LockMouse(gl.canvas);
+    camera.AddListeners();
+    camera.LockMouse(Global.canvas);
 
     function CalculateDeltaTime(now){
         now *= 0.001;
@@ -46,8 +45,6 @@ function Main() {
         CalculateDeltaTime(now);
         //#endregion
 
-        // EnemyManager.Update(gl, tick, enemySpawnInterval);
-
         EController.HandleAI();
 
         if(input.GetKey("Mouse")) player.Attack();
@@ -58,13 +55,13 @@ function Main() {
         }
 
         player.Update();
-        objects.MoveAllObjects(gl);
+        objects.MoveAllObjects();
 
         UIManager.UpdateUI();
 
         EController.theta++;
 
-        Render(gl, programInfo);
+        Render(programInfo);
        
 
         requestAnimationFrame(GlobalUpdate);

@@ -1,6 +1,7 @@
 "use strict";
 
 import { Raycast } from "../input/Raycast.js";
+import { Global } from "../util/Global.js";
 import { MUtil } from "../util/MathUtil.js";
 import { VectorUtil } from "../util/VectorUtil.js";
 import { Vector3 } from "../vectors/Vector3.js";
@@ -131,11 +132,12 @@ export class TransObject {
         // If colliding after movement (i.e object spawned on mobing object without collision checking) move backwards
         if (this.IsColliding()) this.transform.position = VectorUtil.Subtract(this.transform.position, this.velocity.current);
         this.transform.position.Add(this.ClampVelocityByCollision());
+
     }
 
-    HandleVelocity(gl) {
+    HandleVelocity() {
         this.ReduceVelocity();
-        this.Move(gl);
+        this.Move();
     }
 
     ClampVelocityVector(vec) {

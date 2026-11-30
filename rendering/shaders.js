@@ -1,3 +1,4 @@
+import { Global } from "../util/Global.js";
 
 const vsSource = `
     attribute vec4 aVertexPosition;
@@ -52,22 +53,22 @@ const fsSource = `
     }
   `;
 
-export function initShaderProgram(gl) {
-    const vertexShader = loadShader(gl, gl.VERTEX_SHADER, vsSource);
-    const fragmentShader = loadShader(gl, gl.FRAGMENT_SHADER, fsSource);
+export function initShaderProgram() {
+    const vertexShader = loadShader( Global.gl.VERTEX_SHADER, vsSource);
+    const fragmentShader = loadShader( Global.gl.FRAGMENT_SHADER, fsSource);
 
     // Create the shader program
 
-    const shaderProgram = gl.createProgram();
-    gl.attachShader(shaderProgram, vertexShader);
-    gl.attachShader(shaderProgram, fragmentShader);
-    gl.linkProgram(shaderProgram);
+    const shaderProgram = Global.gl.createProgram();
+    Global.gl.attachShader(shaderProgram, vertexShader);
+    Global.gl.attachShader(shaderProgram, fragmentShader);
+    Global.gl.linkProgram(shaderProgram);
 
     // If creating the shader program failed, alert
 
-    if (!gl.getProgramParameter(shaderProgram, gl.LINK_STATUS)) {
+    if (!Global.gl.getProgramParameter(shaderProgram, Global.gl.LINK_STATUS)) {
         console.warn(
-            `Unable to initialize the shader program: ${gl.getProgramInfoLog(
+            `Unable to initialize the shader program: ${Global.gl.getProgramInfoLog(
                 shaderProgram,
             )}`,
         );
@@ -84,24 +85,24 @@ export function initShaderProgram(gl) {
 
 
 
-function loadShader(gl, type, source) {
-    const shader = gl.createShader(type);
+function loadShader(type, source) {
+    const shader = Global.gl.createShader(type);
 
     // Send the source to the shader object
 
-    gl.shaderSource(shader, source);
+    Global.gl.shaderSource(shader, source);
 
     // Compile the shader program
 
-    gl.compileShader(shader);
+    Global.gl.compileShader(shader);
 
     // See if it compiled successfully
 
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    if (!Global.gl.getShaderParameter(shader, Global.gl.COMPILE_STATUS)) {
         console.warn(
-            `An error occurred compiling the shaders: ${gl.getShaderInfoLog(shader)}`,
+            `An error occurred compiling the shaders: ${Global.gl.getShaderInfoLog(shader)}`,
         );
-        gl.deleteShader(shader);
+        Global.gl.deleteShader(shader);
         return null;
     }
 
