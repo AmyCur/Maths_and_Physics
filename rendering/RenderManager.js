@@ -14,6 +14,8 @@ import { MeshCreator } from "./MeshCreator.js";
 import { BoxCollider } from "../game_objects/Colliders.js";
 import { textures } from "./Textures.js";
 import { Global } from "../util/Global.js";
+import { Random } from "../util/Random.js";
+import { Light } from "./Light.js";
 
 //#region Initialisation
 
@@ -34,7 +36,7 @@ function ReadyScene() {
 export function InitRendering() {
     const canvas = document.getElementById("gl-canvas");
 
-    const gl = canvas.getContext("webgl");
+    const gl = canvas.getContext("webgl2");
 
     // Only continue if WebGL is available and working
     if (gl === null) {
@@ -69,8 +71,13 @@ export function InitRendering() {
             uTexture: gl.getUniformLocation(shaderProgram, "uTexture"),
             health: gl.getUniformLocation(shaderProgram, "uHealth"),
             uDepth: gl.getUniformLocation(shaderProgram, "uDepth"),
+            uKa: gl.getUniformLocation(shaderProgram, "uKa"),
+            uLightPosition: gl.getUniformLocation(shaderProgram, "uLightPosition"),
+            uLightColor: gl.getUniformLocation(shaderProgram, "uLightColor"),
         },
-    };    
+    };
+
+    Global.programInfo=programInfo;
 
     //* Create the buffers
 
@@ -141,6 +148,12 @@ export function Render(programInfo) {
         RenderBuffer(obj, programInfo);
     }
 
+    const light = new Light({
+        transform: Transform.default().SetPositionf(1000, 10, 222)
+    })
+
+    light.toShader();
+
 
     // Assign the projection matrix and model view matrix
     //? Note that the mode matrix (not the mode view matrix) is set on a per buffer basis
@@ -191,7 +204,12 @@ function RenderBuffer(mesh, programInfo, vertexCount = 36) {
 
     Global.gl.uniform1f(
         programInfo.uniformLocations.uDepth,
-        MUtil.clamp(modelDist / 400, 0, 0.9)
+        MUtil.clamp(modelDist / 400, 0.3, .9)
+    )
+
+    Global.gl.uniform1f(
+        programInfo.uniformLocations.uKa,
+        0.8
     )
 
     //* Set the modelMatrix (NOT MODEL VIEW MATRIX)
@@ -210,6 +228,7 @@ function RenderBuffer(mesh, programInfo, vertexCount = 36) {
 
     SetPositionInBuffer(mesh.buffers, programInfo);
     SetTexCoordInBuffer(mesh.buffers, programInfo);
+    SetNormalsInBuffer(mesh.buffers, programInfo);
 
     //! RENDERING
 
@@ -221,9 +240,9 @@ function RenderBuffer(mesh, programInfo, vertexCount = 36) {
 // Tell WebGL how to pull out the positions from the position
 // buffer into the vertexPosition attribute.
 function SetPositionInBuffer(buffers, programInfo) {
-    
+
     const size = 3;
-    const type = Global.gl.FLOAT; 
+    const type = Global.gl.FLOAT;
     Global.gl.bindBuffer(Global.gl.ARRAY_BUFFER, buffers.position);
     Global.gl.vertexAttribPointer(
         programInfo.attribLocations.vertexPosition,
@@ -238,7 +257,7 @@ function SetPositionInBuffer(buffers, programInfo) {
 
 
 function SetTexCoordInBuffer(buffers, programInfo) {
-    const size = 2; 
+    const size = 2;
     const type = Global.gl.FLOAT;
 
 
@@ -255,6 +274,14 @@ function SetTexCoordInBuffer(buffers, programInfo) {
     );
 
     Global.gl.enableVertexAttribArray(programInfo.attribLocations.textureCoord);
+}
+
+function SetNormalsInBuffer(buffers, programInfo) {
+    const gl = Global.gl;
+    
+    const normalLocation = gl.getAttribLocation(programInfo.program, "aNormal");
+    gl.enableVertexAttribArray(normalLocation);
+    gl.vertexAttribPointer(normalLocation, 3, gl.FLOAT, false, 0,12);
 }
 //#endregion
 

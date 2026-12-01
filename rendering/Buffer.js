@@ -72,11 +72,31 @@ export class Buffer {
             22,
             23, // left
         ],
+        [
+            // Front
+            0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 
+            
+            // Back
+            0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 
+            
+            // Top
+            0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 
+            
+            // Bottom
+            0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 
+            
+            // Right
+            1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0,
+            
+            // Left
+            -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0 
+        ]
     );
 
-    constructor(position, texCoord, index) {
+    constructor(position, texCoord, index, normal) {
         this.position = position,
         this.texCoord = texCoord,
         this.index = index;
+        this.normal = this.normal;
     }
 }

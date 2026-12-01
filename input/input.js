@@ -46,9 +46,6 @@ export const input = {
 
     AddListeners() {
         document.addEventListener("keydown", (e) => {
-            // Prevent CTRL+W
-            e.preventDefault();
-            e.stopPropagation();
 
             if(!e.repeat) this.keysDownThisFrame[e.code]=true;
             this.SetKey(e.code, true);

@@ -27,6 +27,10 @@ export class Objects {
 
     }
 
+    lights = {
+        point: [],
+    }
+
     FindAllByName(name, location) {
         if (name === null) console.error("To find something by name, you need a name");
 

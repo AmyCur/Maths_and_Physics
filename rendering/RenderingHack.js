@@ -11,6 +11,7 @@ import { VectorUtil } from "../util/VectorUtil.js";
 import { MathUtil } from "../util/MathUtil.js";
 import { Time } from "../util/Time.js";
 import { Global } from "../util/Global.js";
+import { Light } from "./Light.js";
 
 //#region  Generation Util
 function CreateGenericFloor(position = Vector3.zero(), scale = new Vector3(200, 10, 200)) {
@@ -23,6 +24,9 @@ function CreateGenericFloor(position = Vector3.zero(), scale = new Vector3(200, 
 }
 
 function CreateTunnelSegment(position = Vector3.zero(), scale = new Vector3(200, 10, 200)) {
+
+
+
     const floor = CreateGenericFloor(position, scale);
 
     const wallSize = new Vector3(20, 100, scale.z);
