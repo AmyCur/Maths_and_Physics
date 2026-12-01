@@ -78,7 +78,7 @@ export const textures = {
     },
 
     IsPowerOf2(x) {
-        return (x & (x - 1)) === 0;
+    return (x & (x - 1)) === 0;
     },
 
     GetRandomTexture() {

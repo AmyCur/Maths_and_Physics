@@ -8,9 +8,6 @@ const vsSource = `
     uniform mat4 uProjectionMatrix;
     uniform mat4 modelMatrix;
 
-    uniform vec4 position;
-    uniform vec4 scale;
-
     varying highp vec2 vTextureCoord;
     void main(void) {
         vTextureCoord = aTextureCoord;
